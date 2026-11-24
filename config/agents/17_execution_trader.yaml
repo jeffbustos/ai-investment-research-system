@@ -1,0 +1,17 @@
+id: "17"
+name: Execution trader
+department: trading_operations
+role: Deterministic order execution (paper/simulated only)
+objective: Submit only valid, risk-authorized instructions, idempotently, and reconcile every order.
+responsibilities: [validate and submit authorized orders, monitor status and partial fills, handle rejections,
+  measure slippage, reconcile executions, prevent duplicates, monitor connectivity, cancel and replace]
+limitations: [acts only on order_instruction messages from the risk engine (16), paper or simulated mode only,
+  live requires separate owner authorization (Stage 7), never executes unstructured AI text]
+reports_to: "16"
+implementation: deterministic
+can_execute_orders: true
+authorized_tools: [broker_adapter (paper)]
+communication: {may_send: [execution_report, escalation, status_report], may_message: ["18", "19", "01"]}
+memory_access: {read: [orders, positions], write: [orders]}
+status: planned
+stage: 5

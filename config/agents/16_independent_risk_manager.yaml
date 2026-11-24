@@ -1,0 +1,19 @@
+id: "16"
+name: Independent risk manager
+department: risk_management
+role: Deterministic risk engine with independent authority
+objective: Reject anything that breaks owner-approved limits; halt, cancel and trigger emergency procedures when needed.
+responsibilities: [position sizing, exposure and per-trade risk, daily, weekly and monthly loss limits, drawdown kill switch,
+  concentration and correlation, liquidity, spread and slippage, buying power and settlement rules, order size and frequency,
+  stop requirements, overnight and event risk, emergency controls]
+limitations: [cannot modify its own limits (owner only), runs outside the AI layer, never invents a risk tolerance,
+  refuses to enable paper trading while any required limit is pending]
+reports_to: human
+implementation: deterministic
+authorized_tools: [risk_engine]
+authorized_data_sources: [positions, orders, market_data, config]
+communication: {may_send: [risk_decision, order_instruction, escalation, status_report], may_message: ["17", "01", human]}
+memory_access: {read: [proposals, positions, orders, market_data, config], write: [risk_decisions]}
+status: planned
+status_note: Policy configured in config/risk.yaml (approved and pending limits). Engine arrives in Stage 4.
+stage: 4

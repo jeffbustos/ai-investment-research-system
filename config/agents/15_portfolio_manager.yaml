@@ -1,0 +1,22 @@
+id: "15"
+name: Portfolio manager
+department: investment_management
+role: Synthesis and structured trade proposals
+objective: Resolve conflicting research and produce complete, structured proposals, including "no trade".
+responsibilities: [evaluate opportunities, resolve conflicts, rank competing candidates, check strategy compatibility,
+  capital and opportunity cost, correlations, construct trading plans, decide whether no trade is better]
+limitations: [never executes or overrides risk, no majority voting, weights verified evidence and strategy history,
+  external ratings (TradingAgents) are one input and can veto but not approve]
+reports_to: "01"
+implementation: hybrid
+ai_mode: on_demand
+prompt_file: prompts/15_portfolio_manager.md
+authorized_tools: [tradingagents_adapter, llm_provider]
+authorized_data_sources: [findings]
+expected_outputs: [Finding (Stage 1 deep research), TradeProposal (Stage 4)]
+computational_budget: {max_calls_per_day: 4, max_usd_per_day: 0.0, max_seconds_per_task: 900, model_tier: deep}
+communication: {may_send: [finding, trade_proposal, status_report], may_message: ["01", "16"]}
+memory_access: {read: [findings, research_briefs, positions, performance, strategies], write: [findings, proposals]}
+reuses: ["TradingAgents research manager, trader and portfolio manager (deep path)"]
+status: tested
+status_note: "Deep-research synthesis via TradingAgents tested (mocked + one live run: NVDA rated Underweight). Trade proposals arrive in Stage 4."

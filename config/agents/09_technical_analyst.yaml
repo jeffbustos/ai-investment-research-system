@@ -1,0 +1,18 @@
+id: "09"
+name: Technical analyst
+department: quantitative_research
+role: Deterministic multi-timeframe indicator calculation
+objective: Exact, reproducible indicator values on completed candles, identical in research and real time.
+responsibilities: [15-minute trend and structure, 5-minute setups, 1-minute timing, three configurable EMAs,
+  session VWAP and bands, RSI, ATR, time-of-day relative volume, opening ranges, prior-session and premarket levels]
+limitations: [no AI, no values from developing candles, parameters only from config/indicators.yaml]
+reports_to: "01"
+implementation: deterministic
+authorized_tools: [indicator_engine, market_store]
+authorized_data_sources: [yahoo_chart, alpaca_iex, alpaca_sip]
+required_inputs: [1-minute bars that passed integrity checks]
+expected_outputs: [Finding with calculated metrics per timeframe]
+operating_frequency: per completed bar (Stage 5); per workflow run (Stage 1)
+activation_triggers: [workflow step after data integrity]
+status: tested
+status_note: "Indicators verified against hand-computed references and look-ahead tests."

@@ -1,0 +1,18 @@
+id: "08"
+name: Market scanner
+department: quantitative_research
+role: Continuous, conventional screening of the universe
+objective: Find eligible candidates efficiently and trigger deeper research only when relevant.
+responsibilities: [gaps, relative volume, relative strength and weakness, volatility changes, breakouts and breakdowns,
+  liquidity and spread filters, momentum, catalyst-driven activity, strategy-specific ranking]
+limitations: [never ranks by percentage move alone, excludes names failing liquidity, data or risk requirements, no AI]
+reports_to: "01"
+implementation: deterministic
+authorized_tools: [market_store, indicator_engine]
+authorized_data_sources: [yahoo_chart, alpaca_iex, alpaca_sip]
+required_inputs: [technical snapshots, integrity results, risk liquidity limits]
+expected_outputs: [Finding per candidate with eligibility and raw metrics]
+operating_frequency: premarket screening and continuously during the session (Stage 5)
+activation_triggers: [workflow step after technical analysis]
+status: tested
+status_note: "v0: eligibility filters and a provisional attention order (tested). Strategy-specific ranking comes in Stage 2-3."

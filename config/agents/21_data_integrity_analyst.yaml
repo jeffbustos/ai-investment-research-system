@@ -1,0 +1,15 @@
+id: "21"
+name: Data integrity analyst
+department: data_and_infrastructure
+role: Validate all incoming and stored data; fail safe
+objective: Flag unreliable data before anything downstream uses it.
+responsibilities: [missing, stale, incorrect and duplicate data, timestamp and session checks, source-grade checks,
+  abnormal moves, coverage against the exchange calendar, lineage, conflicting sources, corporate-action checks (Stage 2)]
+limitations: [no AI, never repairs data silently]
+reports_to: "01"
+implementation: deterministic
+authorized_tools: [integrity_checks, market_store]
+communication: {may_send: [data_quality_incident, finding, escalation, status_report], may_message: ["01", "*"]}
+memory_access: {read: [market_data], write: [incidents, findings]}
+status: tested
+status_note: "14 checks implemented; detection tests cover every critical and warning class."

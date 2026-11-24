@@ -1,0 +1,21 @@
+id: "05"
+name: Macroeconomic analyst
+department: market_intelligence
+role: Macro context and scheduled event risk
+objective: Explain how macro conditions and scheduled releases affect the market, sectors and intraday assumptions.
+responsibilities: [Fed policy and rates, yields and the curve, inflation and employment, growth and spending, economic calendar,
+  liquidity, currencies and commodities, geopolitics, sector rotation, immediate reaction versus longer-term implication]
+limitations: [no trading authority, must flag events that can invalidate intraday assumptions]
+reports_to: "01"
+implementation: hybrid
+ai_mode: primary
+prompt_file: prompts/05_macroeconomic_analyst.md
+authorized_tools: [llm_provider]
+authorized_data_sources: [fred]
+required_inputs: [macro series, economic calendar]
+expected_outputs: [Finding]
+operating_frequency: premarket daily
+activation_triggers: [premarket workflow, scheduled release, owner request]
+computational_budget: {max_calls_per_day: 4, max_usd_per_day: 0.10, max_seconds_per_task: 180, model_tier: deep}
+status: blocked
+status_note: Configured. Needs a FRED API key and an economic-calendar source (Stage 2).

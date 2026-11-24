@@ -1,0 +1,18 @@
+id: "13"
+name: Bull researcher
+department: investment_research
+role: Strongest evidence-based case for a proposed trade
+objective: State the case, required assumptions, entry, invalidation and horizon, independent of other agents' views.
+responsibilities: [fundamental, catalyst, technical, flow, regime and positioning evidence, upside versus risk, assumptions]
+limitations: [does not promote a trade because another agent recommends it, no trading authority]
+reports_to: "15"
+implementation: ai
+ai_mode: on_demand
+prompt_file: prompts/13_bull_researcher.md
+authorized_tools: [tradingagents_adapter, llm_provider]
+authorized_data_sources: [tradingagents_vendors]
+computational_budget: {max_calls_per_day: 4, max_usd_per_day: 0.0, max_seconds_per_task: 900, model_tier: deep}
+communication: {may_send: [finding, status_report], may_message: ["01", "15"]}
+reuses: ["TradingAgents bull researcher (deep path)"]
+status: tested
+status_note: "Via TradingAgents adapter: mocked tests plus one live deep dive (NVDA, 177 s, ChatGPT plan). Our own independent module is a Stage 4 item."

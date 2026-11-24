@@ -1,0 +1,11 @@
+id: gap_and_go
+name: Gap-and-go
+version: 0.1.0
+status: planned
+rationale: >-
+  Large premarket gaps on material catalysts with heavy participation may continue after the open.
+  Hypothesis only; catalyst quality is the main research question for the AI-assisted variant.
+variants:
+  - {id: gap_and_go, entry: continuation above premarket high / opening range after a qualifying gap}
+research_factors: [gap size, catalyst strength, relative volume, liquidity, market conditions, opening continuation]
+experiment_design: [A_baseline, B_enhanced_technical, C_ai_assisted, D_full_decision_system]

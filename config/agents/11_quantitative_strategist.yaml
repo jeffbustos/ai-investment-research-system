@@ -1,0 +1,19 @@
+id: "11"
+name: Quantitative strategist
+department: quantitative_research
+role: Strategy research and development
+objective: Develop and maintain empirically supported strategies with realistic costs and calibrated uncertainty.
+responsibilities: [statistical modeling, feature engineering, strategy development, backtesting, parameter sensitivity,
+  expectancy estimation, strategy selection by regime, portfolio-level evaluation]
+limitations: [no precise win probabilities without calibration, no curve fitting, proposals go to the research environment
+  and need validation (20) and owner approval]
+reports_to: "01"
+implementation: hybrid
+ai_mode: primary
+prompt_file: prompts/11_quantitative_strategist.md
+authorized_tools: [backtester (Stage 3), market_store, llm_provider]
+authorized_data_sources: [alpaca_sip, yahoo_chart]
+computational_budget: {max_calls_per_day: 10, max_usd_per_day: 0.20, max_seconds_per_task: 600, model_tier: deep}
+memory_access: {read: [market_data, findings, strategies, validation], write: [findings, strategies]}
+status: in_development
+status_note: Configured (prompt, budget, permissions). Research tooling arrives in Stage 3.

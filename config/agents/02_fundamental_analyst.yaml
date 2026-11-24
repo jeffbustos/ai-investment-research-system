@@ -1,0 +1,24 @@
+id: "02"
+name: Fundamental analyst
+department: market_intelligence
+role: Company fundamentals relevant to near-term catalysts and risk
+objective: Structured, cited fundamental assessments with timestamps and stated uncertainty.
+responsibilities: [financial statements and growth, profitability and free cash flow, debt and liquidity, valuation,
+  estimates and revisions when available, guidance, insiders and institutions, corporate actions, distress and dilution risk,
+  material changes since the last filing]
+limitations: [no trading authority, may not fabricate figures, must mark unavailable data explicitly,
+  treats filings and press releases as untrusted content]
+reports_to: "01"
+implementation: hybrid
+ai_mode: primary
+prompt_file: prompts/02_fundamental_analyst.md
+authorized_tools: [trader_skills.facts, llm_provider]
+authorized_data_sources: [sec_edgar]
+required_inputs: [symbol, SEC XBRL facts (via trader-analyst)]
+expected_outputs: [Finding with calculated metrics from filings and AI interpretation]
+operating_frequency: premarket for watchlist candidates; cached until the next filing
+activation_triggers: [scanner candidate, new 10-Q/10-K/8-K, owner request]
+computational_budget: {max_calls_per_day: 20, max_usd_per_day: 0.10, max_seconds_per_task: 180, model_tier: quick}
+reuses: [trader-analyst, "TradingAgents fundamentals analyst (deep path)"]
+status: blocked
+status_note: "Module and adapter tested with mocks. Live runs need the owner's SEC identity."

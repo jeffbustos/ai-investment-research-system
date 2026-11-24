@@ -1,0 +1,12 @@
+id: vwap
+name: VWAP pullback continuation and VWAP reclaim
+version: 0.1.0
+status: planned
+rationale: >-
+  In trending sessions, pullbacks toward VWAP may attract institutional buying (continuation); a reclaim of VWAP
+  after trading below it may signal a shift in control. Two separate hypotheses, tested independently.
+variants:
+  - {id: vwap_pullback, entry: pullback to VWAP or a band in an established uptrend, then momentum recovery}
+  - {id: vwap_reclaim, entry: close back above VWAP after trading below it, with confirmation}
+research_factors: [trend strength, EMA structure, relative volume, momentum recovery, behavior around VWAP]
+experiment_design: [A_baseline, B_enhanced_technical, C_ai_assisted, D_full_decision_system]

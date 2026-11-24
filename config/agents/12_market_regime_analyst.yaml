@@ -1,0 +1,13 @@
+id: "12"
+name: Market regime analyst
+department: quantitative_research
+role: Classify market, sector and security regimes
+objective: Regime labels with uncertainty, using only information available at the time.
+responsibilities: [trend, range, volatility, risk-on/off, rotation, liquidation and abnormal conditions, strategy-regime fit,
+  transition warnings]
+limitations: [no future information in labels, no AI]
+reports_to: "01"
+implementation: statistical
+authorized_data_sources: [alpaca_sip, yahoo_chart]
+status: planned
+stage: 3

@@ -1,0 +1,5 @@
+# Configurable research universe (R2.2). Expand after validation.
+config_version: 1
+name: initial-watchlist
+symbols: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, TSLA, AMD, AVGO, NFLX]
+benchmarks: [SPY, QQQ]       # regime and baseline references; not traded in the initial scope

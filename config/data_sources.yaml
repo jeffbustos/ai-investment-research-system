@@ -1,0 +1,124 @@
+# Data-source registry (R13, ADR-012). Tiers: test_only | preliminary | validation | execution.
+# Prices marked "to verify" have not been confirmed against the provider's current pricing page.
+config_version: 1
+sources:
+  - id: synthetic
+    name: Seeded synthetic generator
+    provides: [1-minute bars]
+    tiers: [test_only]
+    coverage: Any symbol, generated
+    latency: n/a
+    completeness: Complete by construction
+    licensing: Internal
+    history: Unlimited
+    cost_usd_month: 0
+    status: integrated
+    limitations: Not market data. Tests and offline demos only.
+  - id: yahoo_chart
+    name: Yahoo Finance chart endpoint (unofficial)
+    provides: [1-minute bars incl. extended hours]
+    tiers: [preliminary]
+    coverage: US equities and ETFs
+    latency: Undocumented (near real time to delayed)
+    completeness: Minutes without trades are omitted; occasional gaps
+    licensing: Unofficial endpoint, personal research use only; may change or block without notice
+    history: 1-minute bars for roughly the last 30 days (max ~8 days per request)
+    cost_usd_month: 0
+    status: integrated
+    limitations: Not for validation or execution. Not point-in-time. Corporate-action handling undocumented.
+  - id: alpaca_iex
+    name: Alpaca market data, IEX feed
+    provides: [1-minute bars, quotes, trades]
+    tiers: [preliminary]
+    coverage: US equities, IEX venue only (roughly 2-3% of consolidated volume)
+    latency: Real time
+    completeness: Single venue. VWAP and relative volume computed from it are distorted.
+    licensing: Alpaca market data terms
+    history: Multi-year (to verify)
+    cost_usd_month: 0
+    status: implemented_untested
+    limitations: Requires Alpaca keys (owner action). Not execution-grade for VWAP/RVOL strategies.
+  - id: alpaca_sip
+    name: Alpaca market data, consolidated SIP feed
+    provides: [1-minute bars, quotes, trades]
+    tiers: [validation, execution]
+    coverage: All US exchanges (consolidated)
+    latency: Real time on the paid plan; historical access on the free plan may exclude the most recent 15 minutes (to verify)
+    completeness: Consolidated
+    licensing: Alpaca market data terms
+    history: Multi-year (to verify)
+    cost_usd_month: "0 historical (to verify); about 99 for real time (to verify)"
+    status: implemented_untested
+    limitations: Requires Alpaca keys. Real-time subscription needs owner approval (ADR-011).
+  - id: sec_edgar
+    name: SEC EDGAR (via trader-analyst and trader-news)
+    provides: [XBRL company facts, filings, 8-K feed]
+    tiers: [validation]
+    coverage: US SEC filers
+    latency: Minutes after filing
+    completeness: As filed; filing dates allow point-in-time use
+    licensing: Public domain; SEC fair-access rules (identify yourself, max 10 requests/s)
+    history: Machine-readable from 2009
+    cost_usd_month: 0
+    status: blocked
+    limitations: Needs the owner's SEC identity (name and email).
+  - id: yahoo_rss
+    name: Yahoo Finance headline RSS (via trader-news)
+    provides: [headlines]
+    tiers: [preliminary]
+    coverage: Per-ticker headlines
+    latency: Minutes
+    completeness: Publication time only; no event time
+    licensing: Unofficial feed, personal research use
+    history: Recent items only
+    cost_usd_month: 0
+    status: integrated
+    limitations: Recycled stories common; novelty must be assessed.
+  - id: tradingagents_vendors
+    name: TradingAgents data vendors (yfinance, SEC, Reddit, StockTwits, Polymarket, optional FRED/Alpha Vantage)
+    provides: [research context for deep dives]
+    tiers: [preliminary]
+    coverage: Varies by vendor
+    latency: Varies
+    completeness: Reddit feed returned HTTP 404 in the first test run; FRED needs a key
+    licensing: Per vendor
+    history: Varies
+    cost_usd_month: 0
+    status: integrated
+    limitations: Context for AI research only. Never used for indicators or execution.
+  - id: fred
+    name: Federal Reserve Economic Data
+    provides: [macro series]
+    tiers: [validation]
+    coverage: US macro
+    latency: Release schedule
+    completeness: Revised series; point-in-time requires ALFRED vintages
+    licensing: Free with API key
+    history: Decades
+    cost_usd_month: 0
+    status: blocked
+    limitations: Needs a free API key (owner action).
+  - id: quiver
+    name: Quiver Quant (connector)
+    provides: [congress trades, insider trades, dark pool, 13F]
+    tiers: [preliminary]
+    coverage: US equities
+    latency: Daily
+    completeness: n/a
+    licensing: Subscription
+    history: Varies
+    cost_usd_month: "0 (no subscription)"
+    status: not_used
+    limitations: Connector authenticated but no active subscription.
+  - id: premium_candidates
+    name: Premium candidates (Massive/formerly Polygon, Databento, Benzinga, Financial Modeling Prep, IBKR, Nasdaq)
+    provides: [tick data, Level 2, options, news, fundamentals, estimates]
+    tiers: [validation, execution]
+    coverage: Varies
+    latency: Varies
+    completeness: Varies
+    licensing: Commercial
+    history: Varies
+    cost_usd_month: "to verify (Stage 2 evaluation)"
+    status: not_evaluated
+    limitations: Any purchase or subscription requires owner approval (ADR-011).

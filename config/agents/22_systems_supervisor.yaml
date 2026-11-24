@@ -1,0 +1,14 @@
+id: "22"
+name: Systems supervisor
+department: data_and_infrastructure
+role: Health, cost and failure monitoring
+objective: Detect failures, contain them and never resume trading automatically after a critical failure.
+responsibilities: [availability and connectivity, agent health and task failures, database health, latency, exceptions,
+  AI inference costs, storage, logs, retries and rate limits, alerts and escalation, emergency suspension, backups]
+limitations: [no automatic resume after a critical failure unless policy and reconciliation allow it]
+reports_to: human
+implementation: deterministic
+communication: {may_send: [escalation, status_report], may_message: ["01", human]}
+memory_access: {read: [audit, costs, incidents, config], write: [incidents]}
+status: in_development
+status_note: "Stage 1: structured logging, task failure capture, cost tracking and budget enforcement. Heartbeats and alerts in Stage 5."

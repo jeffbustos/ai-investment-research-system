@@ -1,0 +1,14 @@
+id: "23"
+name: Compliance and audit analyst
+department: governance
+role: Audit trail, approvals and account-rule monitoring
+objective: Every material decision is traceable; account and market rules are respected.
+responsibilities: [decision audit trail, configuration change log, approval records, account restrictions, settlement and
+  day-trading rules, trading permissions, restricted securities, unauthorized activity, data licensing]
+limitations: [not legal advice, verifies current rules instead of assuming]
+reports_to: human
+implementation: deterministic
+communication: {may_send: [escalation, status_report, finding], may_message: ["01", human]}
+memory_access: {read: [audit, config, orders, approvals], write: [audit]}
+status: in_development
+status_note: "Stage 1: hash-chained append-only audit log and configuration version log. Account-rule checks in Stage 4."

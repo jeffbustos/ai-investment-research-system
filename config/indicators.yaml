@@ -1,0 +1,18 @@
+# Indicator parameters (R10.4, ADR-015/016). Never hardcoded in code.
+config_version: 1
+ema:
+  fast: 8                    # owner-specified
+  intermediate: 21           # PROVISIONAL placeholder, pending owner confirmation and testing
+  slow: 50                   # PROVISIONAL placeholder, pending owner confirmation and testing
+  provisional: [intermediate, slow]
+  intermediate_candidates: [13, 20, 21, 34]
+  slow_candidates: [34, 50, 55, 200]
+rsi_period: 14               # provisional research baseline
+atr_period: 14               # provisional research baseline
+vwap_anchor: regular         # regular (09:30) | extended (04:00)
+vwap_band_multipliers: [1.0, 2.0]
+rvol_lookback_sessions: 20
+rvol_min_sessions: 5
+opening_range_minutes: [5, 15, 30]
+include_extended_in_indicators: false
+timeframes: {trend: 15min, setup: 5min, entry: 1min}

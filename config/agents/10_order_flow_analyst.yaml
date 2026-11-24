@@ -1,0 +1,14 @@
+id: "10"
+name: Order flow and market microstructure analyst
+department: quantitative_research
+role: Liquidity, spread and flow conditions
+objective: Decide whether observable flow supports a trade and whether slippage risk makes it unattractive.
+responsibilities: [spreads and quote quality, order-book and flow imbalance, depth, trade size and frequency, absorption,
+  short-term liquidity changes]
+limitations: [acknowledges partial coverage, hidden liquidity and delayed feeds; displayed size is not guaranteed]
+reports_to: "01"
+implementation: deterministic
+authorized_data_sources: [alpaca_iex, alpaca_sip]
+status: planned
+status_note: Spread and quote checks in Stage 2. Level 2 and full flow analysis deferred (paid data).
+stage: 2

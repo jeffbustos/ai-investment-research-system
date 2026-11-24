@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+# environments and caches
+.venv/
+vendor/TradingAgents/.venv/
+vendor/TradingAgents/assets/
+__pycache__/
+*.pyc
+.pytest_cache/
+# runtime data
+data/
+trader/state/
+STOP
+.DS_Store
+.claude/settings.local.json

@@ -1,0 +1,32 @@
+# Defaults merged into every role definition (R6.1). Role files override any key.
+config_version: 1
+implementation: deterministic
+ai_mode: none
+prompt_file: null
+authorized_tools: []
+authorized_data_sources: []
+required_inputs: []
+expected_outputs: [Finding]
+output_schema: Finding
+operating_frequency: on demand
+activation_triggers: ["task assigned by the orchestrator (01)"]
+computational_budget: {max_calls_per_day: 0, max_usd_per_day: 0.0, max_seconds_per_task: 120, model_tier: none}
+communication: {may_send: [finding, status_report, escalation], may_message: ["01"]}
+confidence_method: >-
+  Deterministic outputs report data coverage and freshness. AI outputs list confidence limitations explicitly.
+  No numeric confidence without calibration evidence.
+escalation_conditions: [critical data-quality failure, module failure, budget exhausted]
+failure_handling: >-
+  Fail closed. On error the task is marked failed, nothing downstream relies on the missing output, and an
+  escalation is recorded for the orchestrator and owner.
+logging: Every task, input reference, output, cost and error is persisted (tasks, findings, messages, audit_log).
+performance_criteria: [schema-valid outputs, task success rate, latency within budget]
+memory_access: {read: [market_data, findings], write: [findings]}
+can_execute_orders: false
+can_modify_risk_limits: false
+can_activate_live_trading: false
+can_expand_permissions: false
+reuses: []
+status: planned
+status_note: ""
+stage: 1

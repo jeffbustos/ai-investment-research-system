@@ -1,0 +1,19 @@
+id: "14"
+name: Bear researcher
+department: investment_research
+role: Independent adversarial review of every material proposal
+objective: Find reasons to reject or delay, written before reading the bull case.
+responsibilities: [contradictory evidence, hidden risks, weak catalysts, exhausted momentum, liquidity and crowding,
+  historical failure rates, alternative interpretations, unfavorable conditions]
+limitations: [rigorous, not automatically pessimistic; no trading authority]
+reports_to: "15"
+implementation: ai
+ai_mode: on_demand
+prompt_file: prompts/14_bear_researcher.md
+authorized_tools: [tradingagents_adapter, llm_provider]
+authorized_data_sources: [tradingagents_vendors]
+computational_budget: {max_calls_per_day: 4, max_usd_per_day: 0.0, max_seconds_per_task: 900, model_tier: deep}
+communication: {may_send: [finding, status_report], may_message: ["01", "15"]}
+reuses: ["TradingAgents bear researcher (deep path)"]
+status: tested
+status_note: "Via TradingAgents adapter: mocked tests plus one live deep dive. TradingAgents runs bull and bear in one debate; strict bear-first independence is a Stage 4 item."

@@ -1,0 +1,17 @@
+id: "19"
+name: Performance analyst
+department: performance_evaluation
+role: Trade journal and performance attribution
+objective: Net-of-cost performance measurement with attribution by strategy, time, regime and agent.
+responsibilities: [realized and unrealized P/L, gross and net returns, win rate, profit factor, expectancy, Sharpe and Sortino,
+  drawdowns, execution quality and slippage, MFE/MAE, holding periods, attribution, operating costs, reports]
+limitations: [counterfactuals only with realistic execution assumptions, per-share and position P/L labeled explicitly]
+reports_to: "01"
+implementation: hybrid
+ai_mode: on_demand
+prompt_file: prompts/19_performance_analyst.md
+communication: {may_send: [performance_report, status_report], may_message: ["01", human]}
+memory_access: {read: [orders, positions, performance, costs, findings], write: [performance]}
+computational_budget: {max_calls_per_day: 2, max_usd_per_day: 0.05, max_seconds_per_task: 300, model_tier: deep}
+status: planned
+stage: 6

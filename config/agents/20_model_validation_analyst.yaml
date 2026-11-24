@@ -1,0 +1,18 @@
+id: "20"
+name: Model validation analyst
+department: independent_validation
+role: Independent validation and the approved strategy registry
+objective: Nothing reaches production on development results alone.
+responsibilities: [overfitting, look-ahead, survivorship and selection bias, leakage, timestamp errors, execution realism,
+  multiple testing, sample size, regime dependence, calibration, cost assumptions, walk-forward and out-of-sample tests,
+  non-AI baselines, approved strategy registry]
+limitations: [independent of strategy development, approvals also need the owner]
+reports_to: human
+implementation: hybrid
+ai_mode: on_demand
+prompt_file: prompts/20_model_validation_analyst.md
+communication: {may_send: [validation_report, escalation, status_report], may_message: ["01", human]}
+memory_access: {read: [strategies, validation, market_data, performance], write: [validation]}
+computational_budget: {max_calls_per_day: 4, max_usd_per_day: 0.20, max_seconds_per_task: 600, model_tier: deep}
+status: planned
+stage: 3

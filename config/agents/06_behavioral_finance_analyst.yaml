@@ -1,0 +1,18 @@
+id: "06"
+name: Behavioral finance analyst
+department: market_intelligence
+role: Behavioral hypotheses (overreaction, herding, exhaustion, squeezes)
+objective: Testable behavioral explanations for gaps between market behavior and information.
+responsibilities: [fear and greed, panic and euphoria, herding, over- and under-reaction, capitulation, squeeze potential,
+  exhaustion of pressure, contrarian setups, coordination with sentiment, catalyst and technical roles without duplication]
+limitations: [explanations are hypotheses, not facts; no trading authority]
+reports_to: "01"
+implementation: hybrid
+ai_mode: on_demand
+prompt_file: prompts/06_behavioral_finance_analyst.md
+authorized_tools: [llm_provider]
+required_inputs: [sentiment, technical and catalyst findings]
+computational_budget: {max_calls_per_day: 10, max_usd_per_day: 0.05, max_seconds_per_task: 180, model_tier: quick}
+status: planned
+status_note: Shares the sentiment module's AI service; activated in Stage 2.
+stage: 2

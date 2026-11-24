@@ -1,0 +1,20 @@
+#!/bin/zsh
+# Runs TradingAgents from this project with its data kept in ./data/tradingagents.
+# API keys come from your environment or the project's .env, never from this file.
+set -e
+ROOT="${0:A:h:h}"
+export TRADINGAGENTS_NO_UPDATE_CHECK=1
+# Runs on your ChatGPT plan (sign in once: bin/tradingagents login chatgpt).
+export TRADINGAGENTS_LLM_PROVIDER="${TRADINGAGENTS_LLM_PROVIDER:-chatgpt}"
+# Fast model for analysts and debaters, strong model for the final decisions.
+export TRADINGAGENTS_QUICK_THINK_LLM="${TRADINGAGENTS_QUICK_THINK_LLM:-gpt-6-luna}"
+export TRADINGAGENTS_DEEP_THINK_LLM="${TRADINGAGENTS_DEEP_THINK_LLM:-gpt-6.2-sol}"
+# Answers the CLI would otherwise ask, so the agent can run it unattended.
+export TRADINGAGENTS_OUTPUT_LANGUAGE="${TRADINGAGENTS_OUTPUT_LANGUAGE:-English}"
+export TRADINGAGENTS_MAX_DEBATE_ROUNDS="${TRADINGAGENTS_MAX_DEBATE_ROUNDS:-1}"
+export TRADINGAGENTS_MAX_RISK_ROUNDS="${TRADINGAGENTS_MAX_RISK_ROUNDS:-1}"
+export TRADINGAGENTS_OPENAI_REASONING_EFFORT="${TRADINGAGENTS_OPENAI_REASONING_EFFORT:-medium}"
+export TRADINGAGENTS_RESULTS_DIR="$ROOT/data/tradingagents/logs"
+export TRADINGAGENTS_CACHE_DIR="$ROOT/data/tradingagents/cache"
+export TRADINGAGENTS_MEMORY_LOG_PATH="$ROOT/data/tradingagents/memory/trading_memory.md"
+exec "$ROOT/vendor/TradingAgents/.venv/bin/tradingagents" "$@"

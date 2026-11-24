@@ -1,0 +1,16 @@
+id: orb
+name: Opening-range breakout
+version: 0.1.0
+status: planned           # research begins Stage 3 (ADR-014)
+rationale: >-
+  Early-session ranges concentrate overnight information and opening order imbalance; a decisive break with
+  participation may continue. Hypothesis only, to be tested.
+universe: config/universe.yaml (liquidity filters from config/risk.yaml)
+variants:
+  - {id: orb_direct, entry: breakout of the opening-range high on a completed 1-minute bar}
+  - {id: orb_retest, entry: breakout, then a retest of the range high that holds}
+parameters:
+  opening_range_minutes: [5, 15, 30]
+research_factors: [relative volume, liquidity, market direction, VWAP position, volatility, catalyst strength]
+experiment_design: [A_baseline, B_enhanced_technical, C_ai_assisted, D_full_decision_system]
+time_of_day: to be determined by research

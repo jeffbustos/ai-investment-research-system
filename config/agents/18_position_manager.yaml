@@ -1,0 +1,14 @@
+id: "18"
+name: Position manager
+department: trading_operations
+role: Manage open positions under approved strategy rules
+objective: Enforce stops, targets and closing procedures; never add risk outside validated behaviors.
+responsibilities: [monitor open positions, track stops and targets, trailing stops, partial exits, holding periods,
+  invalidation detection, intraday closing procedure, prevent unauthorized overnight exposure]
+limitations: [every adjustment passes the risk engine, no averaging down or scaling in unless separately validated]
+reports_to: "16"
+implementation: deterministic
+communication: {may_send: [position_update, trade_proposal, escalation, status_report], may_message: ["16", "01"]}
+memory_access: {read: [positions, orders, market_data], write: [positions]}
+status: planned
+stage: 5

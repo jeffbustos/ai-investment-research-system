@@ -1,0 +1,49 @@
+# Global settings. Secrets never live here: they come from environment variables (see README).
+config_version: 1
+system:
+  name: trading-agent
+  timezone: America/New_York
+  mode: research            # research | backtest | paper | live  (live is rejected in this build, ADR-004)
+  live_trading_enabled: false
+paths:
+  data_root: data           # override with the TS_DATA_ROOT environment variable
+  ops_db: ops.sqlite        # operational records (SQLite)
+  market_dir: market        # Parquet market data
+  market_db: market.duckdb  # DuckDB analytics catalog
+  logs_dir: logs
+  skills_state_dir: skills  # state files the agent keeps for the trader skills
+schedule:                   # America/New_York, exchange-aware (R18)
+  premarket_research: ["06:00", "08:00"]
+  opportunity_screening: ["08:00", "09:15"]
+  trading_preparation: ["09:15", "09:30"]
+  market_open: "09:30"
+  end_of_day_management: ["15:30", "16:00"]
+  post_market_review: ["16:00", "18:00"]
+ai:
+  default_provider: offline # offline | anthropic   (offline = explicit "unavailable" findings, ADR-020)
+  monthly_budget_usd: 15.0
+  providers:
+    anthropic:
+      api_key_env: ANTHROPIC_API_KEY
+      quick_model: claude-haiku-5-5
+      deep_model: claude-sonnet-5-5
+      quick_effort: low
+      deep_effort: medium
+      refusal_fallback: true   # server-side fallback on Sonnet/Opus-tier models
+    tradingagents:
+      launcher: bin/tradingagents
+      reports_dir: data/tradingagents/logs/reports
+      timeout_seconds: 900
+data:
+  preliminary_intraday_provider: yahoo
+  validation_provider: alpaca_sip
+  execution_provider: alpaca_sip
+  stale_after_seconds: 180
+  min_regular_session_coverage: 0.98
+  max_one_minute_move_pct: 10.0
+orchestration:
+  max_task_depth: 3
+  max_tasks_per_run: 200
+  max_messages_per_run: 2000
+  max_task_seconds: 900
+  research_parallelism: 4

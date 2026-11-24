@@ -1,0 +1,28 @@
+[project]
+name = "trading-system"
+version = "0.1.0"
+description = "Multi-agent quantitative trading system (Stage 1: research foundation; live trading disabled)"
+requires-python = ">=3.12"
+dependencies = [
+    "alpaca-py",
+    "anthropic",
+    "duckdb",
+    "exchange_calendars",
+    "numpy",
+    "pandas>=3",
+    "pyarrow",
+    "pydantic>=2",
+    "python-dotenv",
+    "pyyaml",
+    "requests",
+    "streamlit",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["vendor", "data", ".venv", "trader"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::pandas.errors.Pandas4Warning"]

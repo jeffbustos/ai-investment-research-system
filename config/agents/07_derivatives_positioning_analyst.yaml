@@ -1,0 +1,14 @@
+id: "07"
+name: Derivatives and positioning analyst
+department: market_intelligence
+role: Options and positioning context for equity analysis
+objective: Use options and positioning data to anticipate volatility events, separating observed data from model estimates.
+responsibilities: [options volume and open interest, put/call ratios, implied versus historical volatility, skew, expirations,
+  unusual activity, estimated gamma and dealer positioning, short interest and borrow]
+limitations: [does not trade options, must label inferred estimates]
+reports_to: "01"
+implementation: statistical
+authorized_data_sources: [premium_candidates]
+status: deferred
+status_note: Needs paid options/positioning data (owner approval required).
+stage: 8

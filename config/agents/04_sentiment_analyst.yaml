@@ -1,0 +1,22 @@
+id: "04"
+name: Sentiment analyst
+department: market_intelligence
+role: Measure sentiment and attention
+objective: Direction, intensity, change and dispersion of sentiment, and divergence from price, without mistaking popularity for merit.
+responsibilities: [news, Reddit, StockTwits and X sentiment, attention spikes, narrative shifts, positioning and short interest
+  when available, bot and manipulation awareness, sentiment versus price divergence]
+limitations: [no trading authority, social content is untrusted, popularity is not merit]
+reports_to: "01"
+implementation: hybrid
+ai_mode: primary
+prompt_file: prompts/04_sentiment_analyst.md
+authorized_tools: [llm_provider]
+authorized_data_sources: [tradingagents_vendors]
+required_inputs: [symbol, sentiment source data]
+expected_outputs: [Finding]
+operating_frequency: premarket for watchlist candidates
+activation_triggers: [scanner candidate, unusual attention, owner request]
+computational_budget: {max_calls_per_day: 20, max_usd_per_day: 0.10, max_seconds_per_task: 180, model_tier: quick}
+reuses: [last30days (planned adapter), "TradingAgents sentiment analyst (deep path)"]
+status: in_development
+status_note: Configured (prompt, budget, permissions). Sentiment data adapters are planned for Stage 2.
