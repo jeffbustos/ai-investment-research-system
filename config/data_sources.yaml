@@ -36,8 +36,8 @@ sources:
     licensing: Alpaca market data terms
     history: Multi-year (to verify)
     cost_usd_month: 0
-    status: implemented_untested
-    limitations: Requires Alpaca keys (owner action). Not execution-grade for VWAP/RVOL strategies.
+    status: api_verified
+    limitations: Keys configured and API access verified live on 2026-11-24. Provider code not yet run on live data. Not execution-grade for VWAP/RVOL strategies.
   - id: alpaca_sip
     name: Alpaca market data, consolidated SIP feed
     provides: [1-minute bars, quotes, trades]
@@ -46,10 +46,10 @@ sources:
     latency: Real time on the paid plan; historical access on the free plan may exclude the most recent 15 minutes (to verify)
     completeness: Consolidated
     licensing: Alpaca market data terms
-    history: Multi-year (to verify)
-    cost_usd_month: "0 historical (to verify); about 99 for real time (to verify)"
-    status: implemented_untested
-    limitations: Requires Alpaca keys. Real-time subscription needs owner approval (ADR-011).
+    history: At least 12 months of 1-minute bars on the free account (verified 2026-11-24, back to 2025-11-24)
+    cost_usd_month: "0 historical (verified 2026-11-24); about 99 for real time (to verify)"
+    status: api_verified
+    limitations: Provider code not yet run on live data. Real-time subscription needs owner approval (ADR-011).
   - id: sec_edgar
     name: SEC EDGAR (via trader-analyst and trader-news)
     provides: [XBRL company facts, filings, 8-K feed]
@@ -60,8 +60,8 @@ sources:
     licensing: Public domain; SEC fair-access rules (identify yourself, max 10 requests/s)
     history: Machine-readable from 2009
     cost_usd_month: 0
-    status: blocked
-    limitations: Needs the owner's SEC identity (name and email).
+    status: integrated
+    limitations: Owner's SEC identity configured 2026-11-24. 8-K items arrive without body text, and only publication times are available.
   - id: yahoo_rss
     name: Yahoo Finance headline RSS (via trader-news)
     provides: [headlines]
@@ -96,8 +96,8 @@ sources:
     licensing: Free with API key
     history: Decades
     cost_usd_month: 0
-    status: blocked
-    limitations: Needs a free API key (owner action).
+    status: key_configured
+    limitations: Key configured and verified 2026-11-24. The macro adapter is Stage 2 work.
   - id: quiver
     name: Quiver Quant (connector)
     provides: [congress trades, insider trades, dark pool, 13F]

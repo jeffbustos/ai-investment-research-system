@@ -17,5 +17,5 @@ expected_outputs: [Finding]
 operating_frequency: premarket daily
 activation_triggers: [premarket workflow, scheduled release, owner request]
 computational_budget: {max_calls_per_day: 4, max_usd_per_day: 0.10, max_seconds_per_task: 180, model_tier: deep}
-status: blocked
-status_note: Configured. Needs a FRED API key and an economic-calendar source (Stage 2).
+status: in_development
+status_note: FRED key configured and verified (2026-11-24). The FRED and economic-calendar adapters are Stage 2 work.

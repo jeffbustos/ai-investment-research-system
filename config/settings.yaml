@@ -20,7 +20,7 @@ schedule:                   # America/New_York, exchange-aware (R18)
   end_of_day_management: ["15:30", "16:00"]
   post_market_review: ["16:00", "18:00"]
 ai:
-  default_provider: offline # offline | anthropic   (offline = explicit "unavailable" findings, ADR-020)
+  default_provider: anthropic # offline | anthropic   (offline = explicit "unavailable" findings, ADR-020; switched on by the owner, ADR-027)
   monthly_budget_usd: 15.0
   providers:
     anthropic:

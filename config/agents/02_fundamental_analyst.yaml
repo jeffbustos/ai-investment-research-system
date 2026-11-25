@@ -20,5 +20,5 @@ operating_frequency: premarket for watchlist candidates; cached until the next f
 activation_triggers: [scanner candidate, new 10-Q/10-K/8-K, owner request]
 computational_budget: {max_calls_per_day: 20, max_usd_per_day: 0.10, max_seconds_per_task: 180, model_tier: quick}
 reuses: [trader-analyst, "TradingAgents fundamentals analyst (deep path)"]
-status: blocked
-status_note: "Module and adapter tested with mocks. Live runs need the owner's SEC identity."
+status: tested
+status_note: "Live since 2026-11-24: SEC metrics from trader-analyst plus AI interpretation (claude-haiku-5-5). First live run run_0f13b179dd6b4b81."

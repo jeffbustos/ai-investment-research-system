@@ -81,10 +81,10 @@ Options (buying only), order flow and positioning with paid data, more strategie
 ## Owner actions pending
 | Action | Unblocks |
 |---|---|
-| SEC identity (name and email) | Fundamental filings, SEC 8-K news, TradingAgents' SEC requests |
-| Alpaca paper account and keys | Alpaca historical data (Stage 2), paper trading (Stage 5) |
-| Model provider for the primary AI modules (e.g., an Anthropic API key) | Live AI output for modules 01–05 and 11 |
-| FRED API key (free) | Macro data for module 05 |
+| SEC identity (name and email): **done 2026-11-24** | Fundamental filings, SEC 8-K news, TradingAgents' SEC requests |
+| Alpaca paper account and keys: **done 2026-11-24** | Alpaca historical data (Stage 2), paper trading (Stage 5) |
+| Anthropic API key: **done 2026-11-24, AI roles live** | Live AI output for modules 01–05 and 11 |
+| FRED API key: **done 2026-11-24** | Macro data for module 05 |
 | Confirm the intermediate and slow EMA periods | Strategy research (Stage 3) |
 | Approve the pending risk limits ([risk-policy.md](docs/risk-policy.md)) | Paper trading (Stage 5) |
 | Choose the investor for the long-term sleeve | Long-term automation |

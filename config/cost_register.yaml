@@ -4,15 +4,17 @@ recurring:
   - {name: Owner's Mac (runs everything in Stages 1-4), category: infrastructure, usd_month: 0, status: active, approved: true}
   - {name: ChatGPT plan (TradingAgents deep research), category: ai_inference, usd_month: 0, status: active, approved: true,
      note: "Existing personal subscription, not attributed to the system. Runs count toward plan usage limits."}
-  - {name: Anthropic API (primary AI modules), category: ai_inference, usd_month: 0, status: not_configured, approved: true,
-     note: "Variable; capped by ai.monthly_budget_usd (15). No key configured yet."}
-  - {name: Alpaca brokerage (paper), category: brokerage, usd_month: 0, status: planned, approved: true}
-  - {name: Alpaca market data (IEX + historical), category: market_data, usd_month: 0, status: planned, approved: true}
+  - {name: Anthropic API (primary AI modules), category: ai_inference, usd_month: 0, status: active, approved: true,
+     note: "Variable; capped by ai.monthly_budget_usd (15). Live since 2026-11-24 (ADR-027); about $0.018 per research run."}
+  - {name: Alpaca brokerage (paper), category: brokerage, usd_month: 0, status: active, approved: true,
+     note: "Paper account opened 2026-11-24."}
+  - {name: Alpaca market data (IEX + historical SIP), category: market_data, usd_month: 0, status: active, approved: true,
+     note: "Free account; SIP 1-minute history verified at least 12 months back (ADR-028)."}
   - {name: Alpaca real-time SIP feed, category: market_data, usd_month: 99, status: deferred, approved: false,
      note: "Price to verify. Deferred until a documented need (ADR-011)."}
   - {name: Cloud server for paper/live uptime, category: infrastructure, usd_month: 8, status: deferred, approved: false,
      note: "Estimate 5-10. Before Stage 7 at the latest."}
   - {name: Local storage and logs, category: storage_monitoring, usd_month: 0, status: active, approved: true}
-  - {name: SEC EDGAR, category: market_data, usd_month: 0, status: blocked, approved: true}
-  - {name: FRED, category: market_data, usd_month: 0, status: blocked, approved: true}
+  - {name: SEC EDGAR, category: market_data, usd_month: 0, status: active, approved: true}
+  - {name: FRED, category: market_data, usd_month: 0, status: active, approved: true}
 one_off: []
