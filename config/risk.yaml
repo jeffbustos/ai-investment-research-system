@@ -10,9 +10,10 @@ account:
   starting_capital_usd: 100
   sleeves: {intraday_swing: 0.70, long_term: 0.30}
 limits:
-  max_risk_per_trade_pct:   {value: 2.0,     unit: "% of sleeve equity", approved: true}
-  max_daily_loss_pct:       {value: 5.0,     unit: "% of equity; no new trades rest of day", approved: true}
-  max_drawdown_pct:         {value: 20.0,    unit: "% from peak; kill switch until owner reset", approved: true}
+  # 2026-11-24: provisional values set by the owner (ADR-033); previously 2.0 / 5.0 / 20.0.
+  max_risk_per_trade_pct:   {value: 1.0,     unit: "% of trading-sleeve equity", approved: true, note: "provisional (ADR-033)"}
+  max_daily_loss_pct:       {value: 2.0,     unit: "% of account equity; no new trades rest of day", approved: true, note: "provisional (ADR-033)"}
+  max_drawdown_pct:         {value: 10.0,    unit: "% of account equity from peak; kill switch until owner reset", approved: true, note: "provisional (ADR-033)"}
   max_position_pct:         {value: 25.0,    unit: "% of equity", approved: true}
   max_orders_per_day:       {value: 10,      unit: orders, approved: true}
   min_price_usd:            {value: 5.0,     unit: USD, approved: true}
@@ -22,10 +23,10 @@ limits:
   allow_options:            {value: false,   approved: true}
   allow_margin:             {value: false,   approved: true}
   stop_file:                {value: STOP,    unit: "file in project root halts trading", approved: true}
-  live_readiness_max_drawdown_pct: {value: 15.0, unit: "% max drawdown during paper validation", approved: true}
+  live_readiness_max_drawdown_pct: {value: 15.0, unit: "% max drawdown during paper validation", approved: true, note: "exceeds the 10% kill switch since ADR-033; reconcile with the remaining risk decisions"}
   max_weekly_loss_pct:      {value: null, approved: false, note: pending owner approval}
   max_monthly_loss_pct:     {value: null, approved: false, note: pending owner approval}
-  max_simultaneous_positions: {value: null, approved: false, note: pending owner approval}
+  max_simultaneous_positions: {value: 2, unit: positions, approved: true, note: "provisional (ADR-033)"}
   max_sector_exposure_pct:  {value: null, approved: false, note: pending owner approval}
   max_correlated_exposure_pct: {value: null, approved: false, note: pending owner approval}
   max_order_usd:            {value: null, approved: false, note: "pending owner approval (intraday sleeve)"}

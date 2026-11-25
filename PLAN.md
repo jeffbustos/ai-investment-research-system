@@ -17,6 +17,8 @@ An AI-assisted, multi-agent quantitative trading operation for intraday trading 
 | [docs/risk-policy.md](docs/risk-policy.md) | Risk limits (approved and pending), account rules, emergency controls |
 | [docs/validation.md](docs/validation.md) | Validation requirements and acceptance gates |
 | [docs/costs.md](docs/costs.md) | Cost register and usage-level estimates |
+| [docs/stage-2-plan.md](docs/stage-2-plan.md) | Detailed Stage 2 plan: ten work items, acceptance criteria, tests, sequence |
+| [docs/backlog.md](docs/backlog.md) | Later-stage work and registered research hypotheses |
 
 ## Ground rules
 - **Live trading is disabled in code** (ADR-004). Paper and simulated execution need explicit configuration and always pass the independent risk engine.
@@ -25,7 +27,7 @@ An AI-assisted, multi-agent quantitative trading operation for intraday trading 
 
 ## Stages and acceptance criteria
 
-### Stage 1: Foundation and research workflow *(complete, pending owner review; evidence in [docs/STATUS.md](docs/STATUS.md))*
+### Stage 1: Foundation and research workflow *(accepted 2026-11-24 as an infrastructure milestone, ADR-030. No trading strategy has been validated. Evidence in [docs/STATUS.md](docs/STATUS.md))*
 Deliverables: 23-role registry, initial AI module configs and prompts, adapters for TradingAgents and the trader skills, permissions and message schemas, orchestrator with persistent workflow state, SQLite + DuckDB/Parquet storage, market data ingestion and integrity checks, indicator engine, Streamlit workspace shell (nine sections), logging, configuration management, cost tracking, automated tests, an end-to-end research workflow.
 
 | # | Acceptance criterion |
@@ -44,14 +46,17 @@ Deliverables: 23-role registry, initial AI module configs and prompts, adapters 
 | 1.12 | An end-to-end research workflow runs on real preliminary data: ingest → integrity → indicators → scan → research modules → CIO brief → stored → visible in the dashboard |
 
 ### Stage 2: Data and market intelligence
-Validation-grade intraday history for the universe (Alpaca, and premium data only with owner approval). Data-source evaluation with verified pricing. Live AI modules for news/catalyst, fundamentals and macro (needs a provider key). Sentiment adapters (StockTwits, last30days). Economic calendar and FRED. Scanner v1 with strategy-specific eligibility. Market intelligence workspace.
-- **2.1** At least 12 months of 1-minute history for the universe from a validation-grade source, with at least 99% coverage of expected regular-session minutes (or gaps documented).
-- **2.2** Data-source registry entries verified, with price, coverage, latency and licensing confirmed.
-- **2.3** At least 95% of AI module runs produce schema-valid output. Cost per run is logged, and the monthly budget holds.
-- **2.4** News items carry both publication and event timestamps, plus novelty and materiality labels. Prompt-injection tests pass on real headlines.
+Detailed plan: [docs/stage-2-plan.md](docs/stage-2-plan.md), approved by the owner on 2026-11-24 after seven independent Codex review rounds (ADR-037, ADR-039). It adds five cross-cutting contracts: feed isolation, immutable revisions with pinned snapshots, point-in-time cutoffs, verification authority, and AI cost accounting. Exactly ten work items: 2.A SIP data foundation (Alpaca SIP primary, ADR-029; all available history with five years first, ADR-031), 2.B financial-accuracy checks, 2.C news and catalyst records (news-first and market-first detection), 2.D forward observation log, 2.E structured brief inputs and metric definitions, 2.F deep research off the critical path, 2.G strategy-specific scanning, 2.H macro, calendars and light sentiment, 2.I IEX vs SIP comparison, 2.J documentation.
+- **2.1** Five years of SIP 1-minute history for all 13 symbols (10 stocks plus SPY, QQQ, SMH), with per-instrument and per-session coverage of at least 99% or every gap documented and classified. Alpaca's data conventions documented.
+- **2.2** Data-source registry entries verified, with price, coverage, latency and licensing confirmed, news sources included.
+- **2.3** At least 95% of AI outputs are schema-valid, reported separately from accuracy on an independently labeled set. Cost per run is logged, and the monthly budget holds.
+- **2.4** News items carry event, publication, detection and retrieval timestamps, plus novelty and materiality labels. Prompt-injection tests pass on real headlines.
+- **2.5** The forward observation log runs, with outcomes stored separately from the original records.
+- **2.6** The financial-accuracy checks catch the NVDA volume case automatically.
+- **2.7** The full test suite passes; the status register and handoff package are updated.
 
 ### Stage 3: Quantitative research
-Event-driven backtester on 1-minute bars with conservative fills: next-bar entries, worst case when the stop and target both fall inside one bar, spread, slippage and fee model. Strategy families with variants A and B. Walk-forward and out-of-sample framework with pre-registered acceptance criteria. Multiple-testing control. Deterministic regime classifier v1. Model-validation reports. Baselines: cash, SPY, a simple rule.
+Event-driven backtester on 1-minute bars with conservative fills: next-bar entries, worst case when the stop and target both fall inside one bar, spread, slippage and fee model. Strategy families with variants A and B. Walk-forward and out-of-sample framework with pre-registered acceptance criteria. Multiple-testing control. Deterministic regime classifier v1. Model-validation reports. Baselines: cash, SPY, a simple rule. Before the backtester is built: a focused source review of QuantDinger's statistical validation and LEAN's execution and cost models, preferring established statistical libraries (R16.8). Provisional portfolio and risk assumptions are fixed before portfolio-level backtests (R16.7). Any broader research universe uses point-in-time constituents (R16.6). Historical AI experiments count as exploratory only (R16.5). Details in [docs/backlog.md](docs/backlog.md).
 - **3.1** Backtests are reproducible: identical results from identical inputs.
 - **3.2** Acceptance criteria are written and fixed before out-of-sample evaluation.
 - **3.3** Every strategy variant has a validation report: costs, sensitivity, out-of-sample results, sample size, limitations.
@@ -70,13 +75,13 @@ Alpaca paper integration, idempotent orders, reconciliation, position manager, f
 - **5.3** Emergency procedures exercised on paper.
 
 ### Stage 6: Performance validation
-4–6 weeks of paper trading, at least 50 trades per variant (or the shortfall documented), net-of-cost results with a haircut on paper fills, maximum drawdown under 15%, AI-vs-non-AI ablation, cost viability review. Deployment criteria documented.
+4–6 weeks of paper trading, at least 50 trades per variant (or the shortfall documented), net-of-cost results with a haircut on paper fills, maximum drawdown under 15% (to be reconciled with the 10% kill switch, ADR-033), AI-vs-non-AI ablation with prospective evidence weighted above historical experiments, TradingAgents treatment comparison (ADR-032), cost viability review. Deployment criteria documented.
 
 ### Stage 7: Optional live deployment
 Happens only with separate, explicit owner approval and only after Stage 6 passes. Requires separate live credentials, approved limits, limited exposure and tested emergency controls. Capital never increases automatically. The owner switches it on.
 
 ### Stage 8: Expansion
-Options (buying only), order flow and positioning with paid data, more strategies (mean reversion, range), swing and long-term automation, infrastructure upgrades when their triggers are met.
+Options (buying only), order flow and positioning with paid data, more strategies (mean reversion, range), swing strategies as a separate category (ADR-035), the long-term sleeve (deferred until automated intraday paper trading works, ADR-034), infrastructure upgrades when their triggers are met.
 
 ## Owner actions pending
 | Action | Unblocks |
@@ -86,6 +91,9 @@ Options (buying only), order flow and positioning with paid data, more strategie
 | Anthropic API key: **done 2026-11-24, AI roles live** | Live AI output for modules 01–05 and 11 |
 | FRED API key: **done 2026-11-24** | Macro data for module 05 |
 | Confirm the intermediate and slow EMA periods | Strategy research (Stage 3) |
-| Approve the pending risk limits ([risk-policy.md](docs/risk-policy.md)) | Paper trading (Stage 5) |
-| Choose the investor for the long-term sleeve | Long-term automation |
+| Approve the Stage 2 plan after the Codex review: **done 2026-11-24** (ADR-039) | Stage 2 implementation |
+| Choose who labels the headline evaluation set, and its size | Item 2.C accuracy evaluation |
+| Decide whether the long-term sleeve's 30% stays reserved | The equity base for the 1% per-trade risk limit |
+| Approve the 11 remaining risk limits and reconcile the 15% live-readiness bar ([risk-policy.md](docs/risk-policy.md)) | Paper trading (Stage 5) |
+| Choose the investor for the long-term sleeve (deferred, ADR-034) | Long-term automation |
 | Optional: Homebrew + poppler | Congress PDF parsing |

@@ -25,6 +25,7 @@ Source: the owner's master specification "Autonomous multi-agent quantitative tr
 - **R2.2** Configurable universe that scales from a watchlist to thousands of symbols. No fixed limit.
 - **R2.3** The architecture supports later swing trading, ETFs, options, futures, international equities, crypto, market-neutral strategies, statistical arbitrage and multi-asset portfolios, without requiring them now.
 - **R2.4** Owner decisions in force: $100 test stake, a 70% intraday/swing and 30% long-term split, a cash account, and options (buying calls and puts only) in a later phase.
+- **R2.5** (2026-11-24) Swing trading is a separate strategy category with its own validation and overnight-risk requirements (ADR-035). The long-term sleeve concept stays, but its implementation waits until automated intraday paper trading works (ADR-034). $100 remains the initial stake (ADR-036).
 
 ## R3 Architecture principles (§4)
 - **R3.1** Modular, independent responsibilities, event-driven, asynchronous, persistent memory, centralized orchestration, independent risk management, structured communication, role-based access, reproducible research, comprehensive logging, decision attribution, fault tolerance, data integrity, configurable strategies and risk, provider independence, human supervisory authority.
@@ -74,6 +75,9 @@ Source: the owner's master specification "Autonomous multi-agent quantitative tr
 ## R8 Decision workflow (§9)
 - **R8.1** Scanner → data integrity → regime → targeted research → technical and order-flow evaluation → strategist → bull/bear (for material or ambiguous cases) → portfolio manager synthesis → proposal → risk manager → deterministic risk engine → simulated execution → position manager → continuous risk → performance → validation → research feedback.
 - **R8.2** Conditional routing. A fast path for validated setups and a deep path for unusual or ambiguous ones. **No path bypasses risk controls, data validation or execution authorization.**
+- **R8.3** (2026-11-24, ADR-038) Authority: hard vetoes come only from data integrity, the risk engine, and halts or market restrictions. A strategy that requires a catalyst may veto when the catalyst is unverified. All AI research, TradingAgents included, is advisory until controlled experiments show it adds value (ADR-032). The fast path never waits for slow research.
+- **R8.4** (2026-11-24) Catalyst detection runs news-first (a new item names a symbol) and market-first (unusual price or volume opens an investigation even without news). Classification, verification against primary sources, and directional interpretation are separate judgments: a verified positive announcement doesn't imply a profitable long trade.
+- **R8.5** (2026-11-24) "Verified" exists only as a separate record written by deterministic code after matching a fetched primary-source document, with its reference and verification time. AI classifications, brief text and sentiment can't create or imply verification, and catalyst gates read only verification records. External text stays marked untrusted through every role handoff.
 
 ## R9 Trade proposal schema (§10)
 - **R9.1** All 31 specified fields. Missing estimates are never manufactured: they carry an explicit unavailable or unvalidated state. Proposal states: approved, rejected, deferred, expired, canceled.
@@ -98,10 +102,21 @@ Source: the owner's master specification "Autonomous multi-agent quantitative tr
 - **R13.2** Exchange-specific data is not consolidated data. **Free or delayed data is never silently substituted for execution-grade data.** Providers sit behind an abstraction layer.
 - **R13.3** (Q2) Each source is classified for **preliminary research**, **historical validation** or **real-time execution**, with documented coverage, latency, completeness, licensing, limitations and history.
 - **R13.4** (Q2) Temporary premium historical-data purchases are allowed for specific validation experiments, with owner approval. The roughly $100/month consolidated feed waits until there's a documented need that existing sources can't meet.
+- **R13.5** (2026-11-24, ADR-029, ADR-031) Alpaca SIP is the primary intraday research source. Target: all available history, with five years as the first milestone. Yahoo is a diagnostic comparison source only.
+- **R13.6** Financial-accuracy checks sit beside the structural checks: cross-source price and volume comparison on like-for-like sessions, adjustments and aggregation; abnormal turnover; trade-count anomalies; corporate-action verification; raw vs adjusted consistency. A discrepancy opens an investigation; it doesn't automatically blame a source. Each issue maps to warn, quarantine, block a strategy, or halt.
+- **R13.7** Raw and adjusted prices are stored separately. Identical normalized data yields an identical content fingerprint. Legitimate provider corrections and revisions create new versions rather than errors. Retrieval metadata is kept separate from content hashes.
+- **R13.8** Coverage is measured per instrument, session type and period, never only in aggregate. Legitimate missing observations, trading halts and provider outages are documented.
+- **R13.9** Alpaca's trade-condition, volume, bar VWAP, odd-lot, auction and corporate-action conventions are documented before volume-sensitive strategies rely on SIP data.
+- **R13.10** Historical quotes are sampled by rules fixed in advance at actual signal timestamps, never chosen by outcome, and used for conservative spread and execution-cost estimates.
+- **R13.11** (2026-11-24) Market data is stored as separate series keyed by feed and adjustment. Every read names the feed and adjustment it expects, with no silent fallback; research defaults to SIP.
+- **R13.12** (2026-11-24) Writes publish immutable, content-fingerprinted revisions atomically, and concurrent writers can't lose updates. Each run pins one snapshot of revisions that every reader uses, and quarantine decisions bind to revision IDs.
 
 ## R14 Institutional memory (§15)
 - **R14.1** Persistent structured storage for securities, market and historical data, fundamentals, corporate actions, news, economic events, agent configurations, tasks and findings, data incidents, opportunities, signals, proposals, risk decisions, orders, executions, positions, balances, strategy definitions and versions, backtests, validation results, performance metrics, system incidents, configuration changes, human approvals, audit records and operating costs.
 - **R14.2** Point-in-time records. History is never retroactively modified. A vector store, if one is added, is never authoritative for prices, positions, orders or balances. Retention, backups and recovery.
+- **R14.3** (2026-11-24) An event store keeps news items and catalyst events with event, publication, first-detection, retrieval and verification times. Headlines and source content are stored only as licensing permits.
+- **R14.4** (2026-11-24) A forward observation log records point-in-time market observations, candidate opportunities, available AI findings, model and prompt versions, evidence, timestamps and configuration versions. Outcomes are attached separately and can never alter the original records. Where budget allows, a predefined sample of candidates outside the top ranks also receives AI assessment, to reduce selection bias.
+- **R14.5** (2026-11-24) Every run has one decision cutoff that all roles receive. Inputs are filtered to what was available at the cutoff before validation or feature calculation, and each run freezes an input manifest so a replay reproduces its inputs exactly. Prospective runs and replays require every input to have been visible at the cutoff; archive research on backfilled history records its archive vintage and is never presented as contemporaneous evidence. Corporate actions, macro series, company filing facts and derived catalyst records are versioned and read as of the cutoff, and metrics computed from them use only inputs valid at the cutoff.
 
 ## R15 Continuous improvement (§16)
 - **R15.1** Analyze wins, losses, rejections, missed trades, false positives and negatives, strategy and regime errors, agent errors, execution failures, slippage and costs. Ablation studies on agents and indicators.
@@ -111,6 +126,11 @@ Source: the owner's master specification "Autonomous multi-agent quantitative tr
 - **R16.1** Event-driven backtests, walk-forward, out-of-sample, Monte Carlo, bootstrap, sensitivity, stress, regime-specific and portfolio-level testing, execution, cost and slippage modeling, benchmarks, attribution and ablation.
 - **R16.2** Point-in-time universes. Delistings, splits, dividends and corporate actions accounted for. No look-ahead. **No favorable intra-candle fills.** Granular data where order sequencing matters, or the limitation is disclosed. Multiple-comparison control.
 - **R16.3** Baselines: cash, indices, simple rules, non-AI equivalents, market and sector exposure. Acceptance criteria are fixed before final tests. No profitability claims from in-sample results.
+- **R16.4** (2026-11-24) AI response-format validity is measured separately from accuracy. Accuracy is judged on independently labeled examples: catalyst identification, classification, source attribution, materiality and unsupported claims.
+- **R16.5** (2026-11-24) Historical LLM experiments are exploratory, because pretrained knowledge may contaminate them. Prospective observations carry greater evidentiary weight.
+- **R16.6** (2026-11-24) A broader research universe uses point-in-time historical constituents where available.
+- **R16.7** (2026-11-24) Provisional portfolio and risk assumptions (sizing, capital limits, correlated exposure, simultaneous positions) are fixed before portfolio-level backtests.
+- **R16.8** (2026-11-24) Before the Stage 3 backtester is built: a focused source review of QuantDinger's statistical-validation code and QuantConnect LEAN's execution and cost models. Established statistical libraries are considered before custom implementations of complex methods. Reuse requires license, dependency, security and suitability review.
 
 ## R17 Workspace (§18, Q4)
 - **R17.1** Nine workspaces:
@@ -136,7 +156,8 @@ Source: the owner's master specification "Autonomous multi-agent quantitative tr
 ## R20 Cost optimization (§21, Q2)
 - **R20.1** Event-driven activation, shared preprocessing, caching, inference budgets, model choice by task complexity, asynchronous research, priority queues, rate-limit handling, incremental updates, research expiry.
 - **R20.2** Cost tracking by agent, task, strategy and opportunity. Monthly estimates at several usage levels. Infrastructure, data, brokerage and AI kept separate. Economic viability evaluated.
-- **R20.3** (Q2) About $5–15/month during the foundation and early research stages. Owner approval before material recurring expenses. A cost register covering AI, data subscriptions, historical purchases, infrastructure, brokerage, storage, monitoring and monthly totals.
+- **R20.3** (Q2) About $5–15/month during the foundation and early research stages. Owner approval before material recurring expenses.
+- **R20.4** (2026-11-24) AI spending is reserved atomically before each call, covering its worst-case input and output cost, and reconciled after from billed usage, so concurrent calls can't exceed the cap. Calls whose cost can't be bounded aren't made. Every billable attempt, refusals and malformed responses included, is recorded; budget skips, provider failures and validation failures are counted separately. A cost register covering AI, data subscriptions, historical purchases, infrastructure, brokerage, storage, monitoring and monthly totals.
 
 ## R21 Security and reliability (§22)
 - **R21.1** Credentials in environment variables or a secrets manager, least privilege, separate read-only and execution credentials, encryption where appropriate, authentication and authorization, audit logs, backups, configuration versioning, dependency monitoring, rate limiting, input validation, reconciliation, disaster recovery.

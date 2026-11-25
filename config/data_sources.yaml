@@ -25,7 +25,7 @@ sources:
     history: 1-minute bars for roughly the last 30 days (max ~8 days per request)
     cost_usd_month: 0
     status: integrated
-    limitations: Not for validation or execution. Not point-in-time. Corporate-action handling undocumented.
+    limitations: Not for validation or execution. Not point-in-time. Corporate-action handling undocumented. 1-minute volume is overstated against consolidated data (NVDA 4-14x, AAPL 1-6x, 27 Oct-23 Nov 2026); prices match within 0.04% (ADR-029).
   - id: alpaca_iex
     name: Alpaca market data, IEX feed
     provides: [1-minute bars, quotes, trades]
@@ -43,7 +43,7 @@ sources:
     provides: [1-minute bars, quotes, trades]
     tiers: [validation, execution]
     coverage: All US exchanges (consolidated)
-    latency: Real time on the paid plan; historical access on the free plan may exclude the most recent 15 minutes (to verify)
+    latency: Real time on the paid plan. The free plan refuses the most recent 15 minutes (verified 2026-11-24), so it's a delayed feed here
     completeness: Consolidated
     licensing: Alpaca market data terms
     history: At least 12 months of 1-minute bars on the free account (verified 2026-11-24, back to 2025-11-24)

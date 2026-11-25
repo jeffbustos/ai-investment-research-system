@@ -38,7 +38,7 @@ def test_pending_risk_limits_cannot_be_read_as_values(bundle):
     assert "max_weekly_loss_pct" in bundle.risk.pending()
     with pytest.raises(KeyError, match="pending owner approval"):
         bundle.risk.value("max_weekly_loss_pct")
-    assert bundle.risk.value("max_risk_per_trade_pct") == 2.0
+    assert bundle.risk.value("max_risk_per_trade_pct") == 1.0      # provisional owner value (ADR-033)
 
 
 def test_ema_periods_are_configured_not_hardcoded(bundle):
