@@ -4,19 +4,26 @@ import streamlit as st
 from common import candle_chart, header, planned
 
 d = header("Trading desk", "Synchronized 15/5/1-minute charts with indicators computed by code on completed candles.")
-symbols = d.store.symbols()
+series = d.series()
+left, right = st.columns([1, 3])
+if series:
+    feed, adjustment = left.selectbox("Data series", series, format_func=lambda s: f"{s[0]} / {s[1]}",
+                                      help="Feeds are stored separately and never mixed (C1). SIP is the research "
+                                           "feed; Yahoo is diagnostic only.")
+    symbols = d.symbols(feed, adjustment)
+else:
+    symbols = []
 if not symbols:
     st.info("No market data stored yet. Run `python -m trading_system ingest` or a research workflow.")
 else:
-    left, right = st.columns([1, 3])
     symbol = left.selectbox("Symbol", symbols)
-    frames = d.frames(symbol)
+    frames = d.frames(symbol, feed, adjustment)
     if frames is None or frames.m1.empty:
         st.warning("No completed regular-session bars for this symbol.")
     else:
         sessions = sorted(frames.m1["session_date"].unique())
         day = left.selectbox("Session", sessions, index=len(sessions) - 1, format_func=str)
-        cov = d.coverage()
+        cov = d.coverage(feed, adjustment)
         tier = cov.loc[cov["symbol"] == symbol, "classifications"].iloc[0] if not cov.empty else "?"
         left.caption(f"Data tier: **{tier}** (not execution-grade unless 'execution')")
         overlays = ["ema_fast", "ema_intermediate", "ema_slow", "vwap"]

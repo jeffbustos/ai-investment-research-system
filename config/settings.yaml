@@ -35,6 +35,16 @@ ai:
       reports_dir: data/tradingagents/logs/reports
       timeout_seconds: 900
 data:
+  research_provider: alpaca_sip      # SIP is the research default (ADR-029); Yahoo is diagnostic only
+  research_adjustment: raw           # prices as traded; split basis for cross-session comparisons (C3)
+  feed_delay_seconds:                # free plan: SIP refused for the most recent 15 minutes (verified 2026-11-24)
+    sip: 900
+    iex: 0
+    yahoo: 0
+    synthetic: 0
+  request_margin_seconds: 60
+  research_lookback_days: 35
+  backfill_start: "2021-11-01"
   preliminary_intraday_provider: yahoo
   validation_provider: alpaca_sip
   execution_provider: alpaca_sip

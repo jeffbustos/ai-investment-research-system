@@ -35,7 +35,7 @@ def test_synthetic_provider_is_deterministic_and_test_only(cal):
     p = get_provider("synthetic", calendar=cal)
     a = p.fetch_bars("X", datetime(2026, 11, 16, tzinfo=timezone.utc), datetime(2026, 11, 20, tzinfo=timezone.utc))
     b = p.fetch_bars("X", datetime(2026, 11, 16, tzinfo=timezone.utc), datetime(2026, 11, 20, tzinfo=timezone.utc))
-    pd.testing.assert_frame_equal(a.drop(columns="ingested_at"), b.drop(columns="ingested_at"))
+    pd.testing.assert_frame_equal(a, b)
     assert set(a["classification"]) == {"test_only"}
 
 

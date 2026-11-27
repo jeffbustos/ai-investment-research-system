@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -92,10 +93,13 @@ def test_interrupted_run_resumes():
     s = make_system()
     orch = s.orchestrator
     from tests.conftest import regular_bars
-    s.store.write_bars(regular_bars(s.calendar, ["2026-11-20", "2026-11-23"]))
+    s.store.write_bars(regular_bars(s.calendar, ["2026-11-20", "2026-11-23"]), feed="synthetic", adjustment="raw")
     run = orch.start_run("t", {})
+    cutoff = datetime(2026, 11, 23, 22, 0, tzinfo=timezone.utc)
+    orch.pin_snapshot(run, s.store.snapshot(feed="synthetic", adjustment="raw"), "archive_research", cutoff)
     t1 = orch.submit(run, "21", {"symbol": "TEST", "required_tier": "test_only"})
     s.db.update_task(t1, status="running")  # simulate a crash mid-task
+    orch._snapshots.clear()                 # a new process: the pinned snapshot comes back from its manifest
     findings = orch.resume(run)
     assert len(findings) == 1 and findings[0].metrics["passed"]
     assert s.db.query("SELECT status FROM tasks WHERE task_id=?", (t1,))[0]["status"] == "succeeded"
@@ -112,7 +116,11 @@ def test_end_to_end_research_workflow_offline(tmp_path):
     result = run_research_workflow(s, symbols=["AAPL", "MSFT", "NVDA"], provider="synthetic", days=35, deep=True,
                                    top_n=2)
     run_id = result["run_id"]
-    assert result["ingested"] == 3 and result["integrity_passed"] == 3 and len(result["candidates"]) == 2
+    # three candidates plus the three benchmarks (SPY, QQQ, SMH) are ingested and validated; only candidates rank
+    assert result["ingested"] == 6 and result["integrity_passed"] == 6 and len(result["candidates"]) == 2
+    assert set(result["candidates"]) <= {"AAPL", "MSFT", "NVDA"} and result["mode"] == "prospective"
+    manifest = s.db.run_manifest(result["run_id"])
+    assert manifest["mode"] == "prospective" and len(manifest["manifest"]["revisions"]) == result["snapshot_partitions"]
     tasks = {(t["agent_id"], t["status"]) for t in s.db.query("SELECT agent_id, status FROM tasks WHERE run_id=?",
                                                               (run_id,))}
     for agent in ("21", "09", "08", "02", "03", "04", "05", "15", "01"):
@@ -155,15 +163,15 @@ def test_ingestion_excludes_developing_bars_with_incident(monkeypatch):
     class LiveProvider:
         info = base.info
 
-        def fetch_bars(self, symbol, start, stop, include_extended=True):
-            df = base.fetch_bars(symbol, start, stop)
+        def fetch_bars(self, symbol, start, stop, include_extended=True, adjustment=None):
+            df = base.fetch_bars(symbol, start, stop, adjustment=adjustment)
             live = df.iloc[[-1]].copy()
             live["ts"] = pd.Timestamp(end)                            # Yahoo-style live point
             return pd.concat([df, live], ignore_index=True)
 
     monkeypatch.setattr(workflows, "get_provider", lambda name, calendar=None: LiveProvider())
-    report = ingest_symbols(s, "run_x", "synthetic", ["AAPL"], 3, end=end)
-    stored = s.store.load_bars("AAPL")
+    report = ingest_symbols(s, "run_x", "synthetic", ["AAPL"], days=3, end=end)
+    stored = s.store.snapshot(feed="synthetic", adjustment="raw").load_bars("AAPL")
     assert report["AAPL"]["ok"] and (stored["ts"].dt.second == 0).all()
     assert (stored["ts"] + pd.Timedelta(minutes=1) <= pd.Timestamp(end)).all()
     inc = s.db.query("SELECT check_name, detail FROM data_quality_incidents WHERE run_id='run_x'")

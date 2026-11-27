@@ -9,7 +9,9 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
+from ..data.calendar import NY
 from ..data.integrity import check_bars
+from ..data.price_basis import split_factors, to_split_basis
 from ..data.providers.base import Classification
 from ..indicators import compute_frames, latest_snapshot
 from ..quant.scanner import scan
@@ -30,6 +32,47 @@ def _next_open(ctx: ModuleContext, after: pd.Timestamp) -> datetime:
     return (after + pd.Timedelta(days=1)).to_pydatetime()
 
 
+ONE_MIN = pd.Timedelta(minutes=1)
+NO_SNAPSHOT = "no market-data snapshot pinned for this run (contract C2)"
+
+
+def _pinned_bars(ctx: ModuleContext, symbol: str) -> pd.DataFrame | None:
+    """The run's pinned bars for a symbol, completed by the evidence cutoff (C2, C3). None without a snapshot:
+    roles never read the live store, so a run can't see data published after its cutoff."""
+    if ctx.snapshot is None:
+        return None
+    bars = ctx.snapshot.load_bars(symbol)
+    if ctx.cutoff is not None and not bars.empty:
+        bars = bars[bars["ts"] + ONE_MIN <= pd.Timestamp(ctx.cutoff)].reset_index(drop=True)
+    return bars
+
+
+def _comparison_basis(ctx: ModuleContext, symbol: str, bars: pd.DataFrame) -> tuple[pd.DataFrame, str, list[str]]:
+    """Put bars on one price basis for comparisons across sessions (C3). Raw series use the split factors
+    effective at the cutoff; without established corporate actions only the latest session is used, so
+    cross-session comparisons come out unavailable rather than wrong."""
+    snap = ctx.snapshot
+    if bars.empty:
+        return bars, "none", []
+    if snap.feed == "synthetic":
+        return bars, "synthetic series (no corporate actions)", []
+    if snap.adjustment == "split":
+        return bars, "provider split-adjusted series", ["provider-adjusted prices: a labeled comparison, not the "
+                                                        "cutoff split basis (C3)"]
+    days = bars["ts"].dt.tz_convert(NY).dt.strftime("%Y-%m-%d")
+    cutoff = pd.Timestamp(ctx.cutoff) if ctx.cutoff is not None else bars["ts"].max() + ONE_MIN
+    cutoff_day = cutoff.tz_convert(NY).strftime("%Y-%m-%d")
+    if snap.adjustment == "raw" and ctx.store.corporate_actions_established(symbol, days.iloc[0], cutoff_day,
+                                                                            cutoff, mode=ctx.mode):
+        factors = split_factors(ctx.store.corporate_actions_as_of(symbol, cutoff, mode=ctx.mode), cutoff_day)
+        return (to_split_basis(bars, factors), f"split basis effective {cutoff_day} ({len(factors)} split(s) "
+                                               f"applied)", [])
+    latest = bars[days == days.iloc[-1]].reset_index(drop=True)
+    why = ("adjustment convention unknown" if snap.adjustment == "unknown"
+           else "corporate actions not established for the lookback window")
+    return latest, "latest session only", [f"{why}: comparisons across sessions unavailable (C3 price basis)"]
+
+
 def _run_findings(ctx: ModuleContext, agent_id: str) -> list[dict]:
     rows = ctx.db.query("SELECT body FROM findings WHERE run_id=? AND agent_id=? ORDER BY created_at",
                         (ctx.run_id, agent_id))
@@ -43,11 +86,18 @@ class DataIntegrityModule:
 
     def run(self, ctx: ModuleContext, inputs: dict) -> list[Finding]:
         symbol = inputs["symbol"]
-        bars = ctx.store.load_bars(symbol)
+        bars = _pinned_bars(ctx, symbol)
+        if bars is None:
+            return [ctx.unavailable(NO_SNAPSHOT, symbol=symbol)]
         d = ctx.bundle.settings.data
         tier = Classification(inputs.get("required_tier", "preliminary"))
-        as_of = pd.Timestamp(inputs["as_of"]) if inputs.get("as_of") else ctx.now
-        rep = check_bars(bars, symbol, ctx.calendar, as_of=as_of, stale_after_s=d.stale_after_seconds,
+        as_of = pd.Timestamp(ctx.cutoff) if ctx.cutoff is not None else ctx.now
+        # Freshness by feed (C3): a delayed feed is expected to lag the cutoff by its delay, the request margin and
+        # two minutes (bar completion and minute alignment); the configured tolerance applies on top. Archive
+        # research and real-time feeds use the tolerance alone.
+        delay = d.delay_for(ctx.snapshot.feed) if ctx.mode == "prospective" else 0
+        stale_after = d.stale_after_seconds + (delay + d.request_margin_seconds + 120 if delay else 0)
+        rep = check_bars(bars, symbol, ctx.calendar, as_of=as_of, stale_after_s=stale_after,
                          min_coverage=d.min_regular_session_coverage, max_move_pct=d.max_one_minute_move_pct,
                          required_tier=tier)
         source = ",".join(sorted(set(bars["source"].astype(str)))) if not bars.empty else None
@@ -64,6 +114,8 @@ class DataIntegrityModule:
             summary=f"{symbol}: {rep.rows:,} bars, {status}; {counts['warning']} warnings, {counts['info']} notes",
             supporting_evidence=evidence,
             metrics={"passed": rep.passed, "rows": rep.rows, "classification": rep.classification,
+                     "feed": ctx.snapshot.feed, "adjustment": ctx.snapshot.adjustment, "mode": ctx.mode,
+                     "stale_after_seconds": stale_after,
                      "min_session_coverage": min(rep.coverage.values()) if rep.coverage else None,
                      "sessions_checked": len(rep.coverage), **{f"incidents_{k}": v for k, v in counts.items()}},
             recommended_action=RecommendedAction.NO_ACTION)]
@@ -76,12 +128,16 @@ class TechnicalModule:
 
     def run(self, ctx: ModuleContext, inputs: dict) -> list[Finding]:
         symbol = inputs["symbol"]
-        bars = ctx.store.load_bars(symbol)
-        as_of = pd.Timestamp(inputs["as_of"]) if inputs.get("as_of") else None
+        bars = _pinned_bars(ctx, symbol)
+        if bars is None:
+            return [ctx.unavailable(NO_SNAPSHOT, symbol=symbol)]
+        bars, basis, basis_limits = _comparison_basis(ctx, symbol, bars)
+        as_of = pd.Timestamp(ctx.cutoff) if ctx.cutoff is not None else None
         frames = compute_frames(bars, ctx.bundle.indicators, ctx.calendar, as_of=as_of)
         snap = latest_snapshot(frames, ctx.bundle.indicators)
         if not snap.get("available"):
             return [ctx.unavailable(snap.get("reason", "no data"), symbol=symbol)]
+        snap.update({"price_basis": basis, "feed": ctx.snapshot.feed, "adjustment": ctx.snapshot.adjustment})
         last_ts = pd.Timestamp(snap["last_bar_ts"])
         ev = []
 
@@ -102,7 +158,8 @@ class TechnicalModule:
         fact(f"Time-of-day relative volume = {snap.get('rvol_tod')}", "rvol_tod")
         fact(f"Opening gap = {snap.get('gap_pct')}%", "gap_pct")
         limitations = [f"indicator parameters provisional: {', '.join(ctx.bundle.indicators.ema.provisional)} EMA",
-                       "source data tier determines how far these values can be trusted (see integrity finding)"]
+                       "source data tier determines how far these values can be trusted (see integrity finding)",
+                       *basis_limits]
         if snap.get("rvol_tod") is None:
             limitations.append(f"relative volume needs {ctx.bundle.indicators.rvol_min_sessions} prior sessions")
         return [Finding(
@@ -120,7 +177,9 @@ class ScannerModule:
     agent_id = "08"
 
     def run(self, ctx: ModuleContext, inputs: dict) -> list[Finding]:
-        technical = {f["symbol"]: f["metrics"] for f in _run_findings(ctx, "09") if f["availability"] != "unavailable"}
+        wanted = {s.upper() for s in inputs.get("symbols", [])}   # candidates only; benchmarks never qualify
+        technical = {f["symbol"]: f["metrics"] for f in _run_findings(ctx, "09")
+                     if f["availability"] != "unavailable" and (not wanted or f["symbol"] in wanted)}
         integrity = {f["symbol"]: bool(f["metrics"].get("passed")) for f in _run_findings(ctx, "21")}
         for sym in inputs.get("symbols", []):
             technical.setdefault(sym, {"available": False, "reason": "no technical snapshot (blocked upstream)"})

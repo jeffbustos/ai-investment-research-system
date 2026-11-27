@@ -61,12 +61,23 @@ class AISettings(_Strict):
 
 
 class DataSettings(_Strict):
+    research_provider: str = "alpaca_sip"          # CLI, workflow and dashboard default (C1, ADR-029)
+    research_adjustment: str = "raw"               # raw prices; cross-session comparisons use the C3 split basis
     preliminary_intraday_provider: str = "yahoo"
     validation_provider: str = "alpaca_sip"
     execution_provider: str = "alpaca_sip"
-    stale_after_seconds: int = 180
+    # Data newer than this is refused on the current plan (free plan: SIP is 15 minutes delayed). Requests end
+    # before now - delay - margin; a delayed feed's freshness threshold adds the delay (C3).
+    feed_delay_seconds: dict[str, int] = {"sip": 900, "iex": 0, "yahoo": 0, "synthetic": 0}
+    request_margin_seconds: int = 60
+    research_lookback_days: int = 35               # calendar days a research run ingests and pins (~24 sessions)
+    backfill_start: str = "2021-11-01"             # five years first (ADR-031); 2016 later
+    stale_after_seconds: int = 180                 # real-time feeds; the tolerance on top of a feed's delay
     min_regular_session_coverage: float = 0.98
     max_one_minute_move_pct: float = 10.0
+
+    def delay_for(self, feed: str) -> int:
+        return int(self.feed_delay_seconds.get(feed, 0))
 
 
 class OrchestrationSettings(_Strict):

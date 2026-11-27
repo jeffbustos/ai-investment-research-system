@@ -16,3 +16,7 @@ trader/state/
 STOP
 .DS_Store
 .claude/settings.local.json
+
+# local documents and editor config
+*.pdf
+.claude/

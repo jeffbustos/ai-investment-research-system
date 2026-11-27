@@ -14,6 +14,8 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from datetime import datetime, timezone
 from typing import Any
 
+import pandas as pd
+
 from ..agents.base import ModuleContext
 from ..config import ConfigBundle
 from ..costs import CostTracker
@@ -36,6 +38,33 @@ class Orchestrator:
         self.store, self.calendar, self.services, self.modules = store, calendar, services, modules
         self.logger = logger or logging.getLogger("trading_system.orchestrator")
         self.limits = bundle.settings.orchestration
+        self._snapshots: dict[str, tuple[Any, str, datetime]] = {}
+
+    # --- data snapshots (contracts C2 and C3) -----------------------------------------------------------
+    def pin_snapshot(self, run_id: str, snapshot: Any, mode: str, cutoff: datetime,
+                     context: dict | None = None) -> None:
+        """Freeze the run's market-data inputs (C2, C3). Every role reads this snapshot; the manifest is stored so
+        an interrupted run resumes, and an audit replay reproduces, exactly these inputs."""
+        manifest = {**snapshot.to_manifest(), "run_mode": mode, "cutoff": pd.Timestamp(cutoff).isoformat(),
+                    "context": context or {}}
+        self.db.insert_run_manifest(run_id, mode, pd.Timestamp(cutoff).isoformat(), snapshot.feed,
+                                    snapshot.adjustment, manifest)
+        self.db.audit("orchestrator", "snapshot_pinned", "workflow_run", run_id,
+                      {"mode": mode, "cutoff": pd.Timestamp(cutoff).isoformat(), "feed": snapshot.feed,
+                       "adjustment": snapshot.adjustment, "partitions": len(snapshot.revisions),
+                       "excluded": len(snapshot.excluded)})
+        self._snapshots[run_id] = (snapshot, mode, pd.Timestamp(cutoff).to_pydatetime())
+
+    def snapshot_for(self, run_id: str) -> tuple[Any, str, datetime | None]:
+        if run_id in self._snapshots:
+            return self._snapshots[run_id]
+        stored = self.db.run_manifest(run_id)
+        if stored is None:
+            return None, "prospective", None
+        snap = self.store.snapshot_from_manifest(stored["manifest"])
+        entry = (snap, stored["mode"], pd.Timestamp(stored["cutoff"]).to_pydatetime())
+        self._snapshots[run_id] = entry
+        return entry
 
     # --- runs ------------------------------------------------------------------------------------------
     def start_run(self, workflow: str, params: dict) -> str:
@@ -70,10 +99,12 @@ class Orchestrator:
         return task_id
 
     def _context(self, run_id: str, task_id: str, agent_id: str) -> ModuleContext:
+        snapshot, mode, cutoff = self.snapshot_for(run_id)
         return ModuleContext(run_id=run_id, task_id=task_id, agent=self.registry.get(agent_id), bundle=self.bundle,
                              registry=self.registry, db=self.db, costs=self.costs, store=self.store,
                              calendar=self.calendar, now=datetime.now(timezone.utc),
-                             logger=self.logger.getChild(f"agent{agent_id}"), services=self.services)
+                             logger=self.logger.getChild(f"agent{agent_id}"), services=self.services,
+                             snapshot=snapshot, cutoff=cutoff, mode=mode)
 
     def execute(self, task_id: str) -> list[Finding]:
         rows = self.db.query("SELECT * FROM tasks WHERE task_id=?", (task_id,))

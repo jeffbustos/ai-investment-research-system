@@ -21,7 +21,8 @@ if d.ready:
     st.download_button("Export cost events (CSV)", d.q("SELECT * FROM cost_events").to_csv(index=False),
                        "cost_events.csv", "text/csv")
 st.subheader("Market data coverage")
-cov = d.coverage()
-st.dataframe(cov, hide_index=True, width="stretch")
+for feed, adjustment in d.series():
+    st.caption(f"{feed} / {adjustment}")
+    st.dataframe(d.coverage(feed, adjustment), hide_index=True, width="stretch")
 planned("equity curve, drawdowns, win rate, profit factor, expectancy, Sharpe/Sortino, attribution by strategy, "
         "time, regime and role (Stages 5-6).")

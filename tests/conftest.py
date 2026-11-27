@@ -47,5 +47,5 @@ def regular_bars(cal: MarketCalendar, days: list[str], volume_per_min: dict[str,
         for ts in pd.date_range(b.open, b.close - pd.Timedelta(minutes=1), freq="1min"):
             rows.append({"ts": ts, "symbol": symbol, "open": price, "high": price + 1, "low": price - 1,
                          "close": price, "volume": vol, "session": "regular", "source": "synthetic",
-                         "classification": "test_only", "ingested_at": "x"})
+                         "classification": "test_only"})
     return pd.DataFrame(rows)

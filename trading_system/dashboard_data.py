@@ -97,12 +97,43 @@ class DashboardData:
         return self.db.verify_audit_chain() if self.db else (False, None)
 
     # --- market data --------------------------------------------------------------------------------
-    def coverage(self) -> pd.DataFrame:
-        return self.store.coverage()
+    def default_series(self) -> tuple[str, str]:
+        """The research series (C1): SIP, raw prices."""
+        d = self.bundle.settings.data
+        return d.research_provider.split("_", 1)[-1] if d.research_provider.startswith("alpaca_") else \
+            d.research_provider, d.research_adjustment
 
-    def frames(self, symbol: str):
-        bars = self.store.load_bars(symbol)
-        return compute_frames(bars, self.bundle.indicators, self.calendar) if not bars.empty else None
+    def series(self) -> list[tuple[str, str]]:
+        """Stored (feed, adjustment) series, the research series first."""
+        found = self.store.feeds()
+        default = self.default_series()
+        return ([default] if default in found else []) + [f for f in found if f != default]
+
+    def symbols(self, feed: str, adjustment: str) -> list[str]:
+        return self.store.symbols(feed=feed, adjustment=adjustment)
+
+    def coverage(self, feed: str | None = None, adjustment: str | None = None) -> pd.DataFrame:
+        if feed is None or adjustment is None:
+            feed, adjustment = self.default_series()
+        return self.store.coverage(feed=feed, adjustment=adjustment)
+
+    def frames(self, symbol: str, feed: str, adjustment: str, days: int = 35):
+        """Indicator frames for the chart. Raw series are put on today's split basis (C3) when corporate actions
+        cover the window, so a split never draws as a price move."""
+        from .data.price_basis import split_factors, to_split_basis
+        now = pd.Timestamp.now(tz="UTC")
+        start_day = (now - pd.Timedelta(days=days)).tz_convert("America/New_York").strftime("%Y-%m-%d")
+        snap = self.store.snapshot(feed=feed, adjustment=adjustment, symbols=[symbol], start_day=start_day)
+        bars = snap.load_bars(symbol)
+        if bars.empty:
+            return None
+        if adjustment == "raw" and feed != "synthetic":
+            first = bars["ts"].iloc[0].tz_convert("America/New_York").strftime("%Y-%m-%d")
+            today = now.tz_convert("America/New_York").strftime("%Y-%m-%d")
+            if self.store.corporate_actions_established(symbol, first, today, now, mode="archive_research"):
+                bars = to_split_basis(bars, split_factors(
+                    self.store.corporate_actions_as_of(symbol, now, mode="archive_research"), today))
+        return compute_frames(bars, self.bundle.indicators, self.calendar)
 
     # --- configuration ------------------------------------------------------------------------------
     def strategies(self) -> list[dict]:

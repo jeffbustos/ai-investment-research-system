@@ -2,4 +2,4 @@
 config_version: 1
 name: initial-watchlist
 symbols: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, TSLA, AMD, AVGO, NFLX]
-benchmarks: [SPY, QQQ]       # regime and baseline references; not traded in the initial scope
+benchmarks: [SPY, QQQ, SMH]  # regime and baseline references; ingested and validated, never strategy candidates

@@ -40,6 +40,9 @@ class ModuleContext:
     now: datetime
     logger: logging.Logger
     services: dict[str, Any] = field(default_factory=dict)
+    snapshot: Any = None              # the run's pinned market-data snapshot (contract C2); None if not pinned
+    cutoff: datetime | None = None    # the run's evidence cutoff (contract C3)
+    mode: str = "prospective"         # prospective | audit_replay | archive_research (contract C3)
 
     def unavailable(self, reason: str, **kw: Any) -> Finding:
         return unavailable_finding(self.agent.id, self.task_id, reason, run_id=self.run_id, **kw)

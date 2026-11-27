@@ -118,28 +118,33 @@ def test_read_only_connection_cannot_write(db, tmp_path):
 
 def test_market_store_roundtrip_and_idempotent(tmp_path, synthetic_bars):
     store = MarketStore(tmp_path / "market")
-    first = store.write_bars(synthetic_bars)
-    again = store.write_bars(synthetic_bars)
-    back = store.load_bars("TEST")
+    first = store.write_bars(synthetic_bars, feed="synthetic", adjustment="raw")
+    again = store.write_bars(synthetic_bars, feed="synthetic", adjustment="raw")
+    back = store.snapshot(feed="synthetic", adjustment="raw").load_bars("TEST")
     assert len(back) == len(synthetic_bars)
-    assert [w["sha256"] for w in first] == [w["sha256"] for w in again] or len(back) == len(synthetic_bars)
+    assert [w["sha256"] for w in first] == [w["sha256"] for w in again]       # identical data, identical fingerprint
+    assert {w["status"] for w in again} == {"unchanged"}
     assert str(back["ts"].dtype) == "datetime64[ns, UTC]"
     pd.testing.assert_series_equal(back["close"].reset_index(drop=True),
                                    synthetic_bars.sort_values("ts")["close"].reset_index(drop=True),
                                    check_names=False)
-    reg = store.load_bars("TEST", sessions=["regular"])
+    reg = store.snapshot(feed="synthetic", adjustment="raw").load_bars("TEST", sessions=["regular"])
     assert set(reg["session"]) == {"regular"}
-    cov = store.coverage()
+    cov = store.coverage(feed="synthetic", adjustment="raw")
     assert cov.loc[0, "rows"] == len(synthetic_bars) and cov.loc[0, "classifications"] == "test_only"
 
 
-def test_market_store_upsert_replaces_same_timestamp(tmp_path, synthetic_bars):
+def test_market_store_partial_window_merges_into_a_new_revision(tmp_path, synthetic_bars):
     store = MarketStore(tmp_path / "market")
-    store.write_bars(synthetic_bars)
+    before = store.write_bars(synthetic_bars, feed="synthetic", adjustment="raw")
+    old_snapshot = store.snapshot(feed="synthetic", adjustment="raw")
     changed = synthetic_bars.head(5).copy()
     changed["close"] = changed["close"] + 1
     changed["high"] = changed[["high", "close"]].max(axis=1)
-    store.write_bars(changed)
-    back = store.load_bars("TEST")
+    after = store.write_bars(changed, feed="synthetic", adjustment="raw")
+    assert after[0]["status"] == "revised" and after[0]["previous_revision"] == before[0]["revision_id"]
+    back = store.snapshot(feed="synthetic", adjustment="raw").load_bars("TEST")
     assert len(back) == len(synthetic_bars)
     assert back.head(5)["close"].tolist() == pytest.approx(changed["close"].tolist())
+    old = old_snapshot.load_bars("TEST")                       # the earlier revision stays readable (C2)
+    assert old.head(5)["close"].tolist() == pytest.approx(synthetic_bars.sort_values("ts").head(5)["close"].tolist())

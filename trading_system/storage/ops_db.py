@@ -55,6 +55,10 @@ CREATE TABLE IF NOT EXISTS cost_events (
     cost_id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, category TEXT NOT NULL, provider TEXT, model TEXT,
     agent_id TEXT, run_id TEXT, task_id TEXT, strategy_id TEXT, opportunity_id TEXT, input_tokens INTEGER,
     output_tokens INTEGER, usd REAL, note TEXT);
+CREATE TABLE IF NOT EXISTS run_manifests (
+    manifest_id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, mode TEXT NOT NULL, cutoff TEXT NOT NULL,
+    feed TEXT NOT NULL, adjustment TEXT NOT NULL, manifest TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_manifests_run ON run_manifests(run_id);
 CREATE TABLE IF NOT EXISTS audit_log (
     audit_id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
     entity TEXT NOT NULL, entity_id TEXT, detail TEXT NOT NULL, prev_hash TEXT NOT NULL, hash TEXT NOT NULL);
@@ -67,7 +71,7 @@ _LATER = ["securities", "fundamental_snapshots", "corporate_actions", "news_even
           "validation_results", "performance_metrics", "system_incidents", "approvals"]
 
 APPEND_ONLY = ["audit_log", "messages", "findings", "cost_events", "config_versions", "data_quality_incidents",
-               "data_ingestions", "risk_decisions", "executions", "approvals"]
+               "data_ingestions", "risk_decisions", "executions", "approvals", "run_manifests"]
 
 GENESIS = "0" * 64
 
@@ -248,6 +252,20 @@ class OpsDB:
     def findings_for_run(self, run_id: str) -> list[dict]:
         return [json.loads(r["body"]) for r in
                 self.query("SELECT body FROM findings WHERE run_id=? ORDER BY created_at", (run_id,))]
+
+    def insert_run_manifest(self, run_id: str, mode: str, cutoff: str, feed: str, adjustment: str,
+                            manifest: dict) -> int:
+        """The frozen input manifest of a run (contract C3): its pinned snapshot, mode and cutoff."""
+        return self.execute("INSERT INTO run_manifests (run_id, mode, cutoff, feed, adjustment, manifest, created_at) "
+                            "VALUES (?,?,?,?,?,?,?)", (run_id, mode, cutoff, feed, adjustment,
+                                                       json.dumps(manifest, sort_keys=True, default=str), _now()))
+
+    def run_manifest(self, run_id: str) -> dict | None:
+        rows = self.query("SELECT * FROM run_manifests WHERE run_id=? ORDER BY manifest_id DESC LIMIT 1", (run_id,))
+        if not rows:
+            return None
+        row = rows[0]
+        return {**row, "manifest": json.loads(row["manifest"])}
 
     def latest_run(self, workflow: str | None = None) -> dict | None:
         sql = "SELECT * FROM workflow_runs"

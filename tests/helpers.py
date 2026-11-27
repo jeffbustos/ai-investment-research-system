@@ -72,8 +72,9 @@ AI_OK = {"direction": "bullish", "summary": "Earnings beat looks material.",
          "recommended_action": "research_further", "estimated_risk": "moderate"}
 
 
-def make_system(llm=None, skills=None, tradingagents=None):
-    services = {"trader_skills": skills or FakeTraderSkills(), "tradingagents": tradingagents or FakeTradingAgents()}
+def make_system(llm=None, skills=None, tradingagents=None, services=None):
+    services = {"trader_skills": skills or FakeTraderSkills(), "tradingagents": tradingagents or FakeTradingAgents(),
+                **(services or {})}
     system = build_system(llm=llm or OfflineProvider(), services=services)
     initialize(system)
     return system
