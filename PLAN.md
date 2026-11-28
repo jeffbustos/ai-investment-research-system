@@ -4,6 +4,8 @@ An AI-assisted, multi-agent quantitative trading operation for intraday trading 
 
 **Authoritative sources:** the master specification as condensed in [docs/requirements.md](docs/requirements.md), plus the approved decisions in [docs/DECISIONS.md](docs/DECISIONS.md). The design is inspired by specialized multi-agent research (Jordi Visser's public commentary), but it is this project's own design and depends on no external methodology (ADR-007).
 
+**Precedence (ADR-045):** approved decisions in [docs/DECISIONS.md](docs/DECISIONS.md) come first. Next, an approved detailed stage plan governs its stage's scope, work items and acceptance criteria: for Stage 2, [docs/stage-2-plan.md](docs/stage-2-plan.md). This file summarizes each stage and must match its detailed plan; where they differ, the detailed plan wins and this file is corrected.
+
 | Document | Purpose |
 |---|---|
 | [docs/requirements.md](docs/requirements.md) | Master requirements catalog (R1–R26) |
@@ -47,13 +49,15 @@ Deliverables: 23-role registry, initial AI module configs and prompts, adapters 
 
 ### Stage 2: Data and market intelligence *(in progress. 2.A implemented and tested, acceptance pending. Evidence in [docs/STATUS.md](docs/STATUS.md))*
 Detailed plan: [docs/stage-2-plan.md](docs/stage-2-plan.md), approved by the owner on 2026-11-24 after seven independent Codex review rounds (ADR-037, ADR-039). It adds five cross-cutting contracts: feed isolation, immutable revisions with pinned snapshots, point-in-time cutoffs, verification authority, and AI cost accounting. Exactly ten work items: 2.A SIP data foundation (Alpaca SIP primary, ADR-029; all available history with five years first, ADR-031), 2.B financial-accuracy checks, 2.C news and catalyst records (news-first and market-first detection), 2.D forward observation log, 2.E structured brief inputs and metric definitions, 2.F deep research off the critical path, 2.G strategy-specific scanning, 2.H macro, calendars and light sentiment, 2.I IEX vs SIP comparison, 2.J documentation.
-- **2.1** Five years of SIP 1-minute history for all 13 symbols (10 stocks plus SPY, QQQ, SMH), with per-instrument and per-session coverage of at least 99% or every gap documented and classified. Alpaca's data conventions documented.
-- **2.2** Data-source registry entries verified, with price, coverage, latency and licensing confirmed, news sources included.
-- **2.3** At least 95% of AI outputs are schema-valid, reported separately from accuracy on an independently labeled set. Cost per run is logged, and the monthly budget holds.
-- **2.4** News items carry event, publication, detection and retrieval timestamps, plus novelty and materiality labels. Prompt-injection tests pass on real headlines.
-- **2.5** The forward observation log runs, with outcomes stored separately from the original records.
-- **2.6** The financial-accuracy checks catch the NVDA volume case automatically.
-- **2.7** The full test suite passes; the status register and handoff package are updated.
+Exit criteria, copied from [docs/stage-2-plan.md](docs/stage-2-plan.md), which governs if the two ever differ:
+- **2.1** Five years of SIP 1-minute history for all 13 symbols (10 stocks plus SPY, QQQ, SMH). Coverage, against expected sessions from the calendar (including zero-row sessions) and 390 regular minutes per full session, is at least 99% per instrument and session, or every gap is documented and classified. Conventions documented. (How this relates to the 2.A acceptance wording is in [docs/stage-2-plan.md](docs/stage-2-plan.md) under 2.A, pending owner confirmation.)
+- **2.2** Data-source registry entries verified for price, coverage, latency (including the 15-minute SIP delay) and licensing, news and corporate-action sources included.
+- **2.3** At least 95% schema-valid AI outputs by the C5 definition, reported separately from accuracy on an independently labeled set; every billable attempt, including refusals and malformed responses, is in the cost log; the monthly cap holds under concurrency, large inputs and timeouts.
+- **2.4** News items carry event, publication, first-detection and retrieval times, plus novelty and materiality labels; verified catalysts carry a claim-specific verification record and time; injection tests pass on real headlines.
+- **2.5** The forward observation log runs in prospective mode with frozen input manifests; outcomes are stored separately, labeled by return type, with pinned baseline and endpoint revisions, pending outcomes completed on arrival and missing outcomes declared only after the deadline.
+- **2.6** The financial-accuracy checks flag the NVDA case automatically as a diagnostic mismatch, and the like-for-like fixture drives quality verdicts.
+- **2.7** The C1 to C5 contract tests pass.
+- **2.8** The full test suite passes; the status register and handoff package are updated.
 
 ### Stage 3: Quantitative research
 Event-driven backtester on 1-minute bars with conservative fills: next-bar entries, worst case when the stop and target both fall inside one bar, spread, slippage and fee model. Strategy families with variants A and B. Walk-forward and out-of-sample framework with pre-registered acceptance criteria. Multiple-testing control. Deterministic regime classifier v1. Model-validation reports. Baselines: cash, SPY, a simple rule. Before the backtester is built: a focused source review of QuantDinger's statistical validation and LEAN's execution and cost models, preferring established statistical libraries (R16.8). Provisional portfolio and risk assumptions are fixed before portfolio-level backtests (R16.7). Any broader research universe uses point-in-time constituents (R16.6). Historical AI experiments count as exploratory only (R16.5). Details in [docs/backlog.md](docs/backlog.md).
@@ -94,6 +98,8 @@ Options (buying only), order flow and positioning with paid data, more strategie
 | Approve the Stage 2 plan after the Codex review: **done 2026-11-24** (ADR-039) | Stage 2 implementation |
 | Choose who labels the headline evaluation set, and its size | Item 2.C accuracy evaluation |
 | Decide whether the long-term sleeve's 30% stays reserved | The equity base for the 1% per-trade risk limit |
+| Should session volume and VWAP include the 16:00 close-boundary bar (closing auction)? Until decided it is stored separately and excluded ([stage-2-plan.md](docs/stage-2-plan.md) question 4) | 2.A conventions review, 2.G qualification VWAP and gap reference |
+| Confirm the per-session reading of the 2.A coverage acceptance ([stage-2-plan.md](docs/stage-2-plan.md), 2.A) | 2.A acceptance |
 | Approve the 11 remaining risk limits and reconcile the 15% live-readiness bar ([risk-policy.md](docs/risk-policy.md)) | Paper trading (Stage 5) |
 | Choose the investor for the long-term sleeve (deferred, ADR-034) | Long-term automation |
 | Optional: Homebrew + poppler | Congress PDF parsing |

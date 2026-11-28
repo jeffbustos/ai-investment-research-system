@@ -105,6 +105,11 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 - The C1 and C2 tests and the C3 run-phase and freshness tests pass.
 - The conventions document is reviewed before 2.G uses volume.
 
+**Coverage clarification (added 2026-11-27, pending owner confirmation; the approved wording above is unchanged).** Read literally, the first acceptance bullet could pass on one five-year aggregate per symbol, while exit criterion 2.1, ADR-031 and requirement R13.8 ("never only in aggregate") measure coverage per instrument and per session. Proposed reading, which keeps the stricter approved requirement:
+- The test is per instrument and per expected session: each session (zero-row sessions included) has at least 99% of its expected regular minutes (390, or the early-close length), or its shortfall is documented and classified with evidence in the per-session report.
+- The five-year aggregate per instrument, and the breakdowns by year and session type, are reported as summaries. They are not, on their own, evidence that 2.A is accepted.
+- In practice: a full session missing 4 or more minutes (below 386.1 of 390) must carry a classification. The current coverage report already classifies every session with any missing minute, but its `meets_99pct` summary column is the aggregate figure, so acceptance evidence must cite the per-session report.
+
 **Tests:** the contract tests above; raw vs split separation; zero-row sessions and early closes in coverage; close-boundary labeling; resumable backfill under rate limits.
 
 **Cost:** $0. Storage is estimated at roughly 0.1 GB per year of history, about 1 GB for 2016 onward.
@@ -223,6 +228,7 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 2. The 15% live-readiness drawdown bar is now looser than the 10% kill switch. Align it?
 3. Who labels the evaluation set for 2.C, and how large should it be? It has to be labeled independently of the model under test.
 4. Should session volume and VWAP include the 16:00 close-boundary bar? Until decided, it's stored separately and excluded.
+5. (Added 2026-11-27.) Confirm the per-session reading of the 2.A coverage acceptance (see the coverage clarification under 2.A).
 
 ## Risks
 - Backfill volume and rate limits: jobs must be resumable.

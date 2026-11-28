@@ -4,13 +4,30 @@ Work on this project moves between the owner, Claude (Claude Code) and ChatGPT (
 
 ## Roles
 
+Two kinds of role exist: the **owner**, who decides, and two **working roles**, builder and reviewer, which are assigned per change (ADR-044).
+
 | Role | Who | Responsibility |
 |---|---|---|
-| Owner | Jefferson Bustos | Sets direction, approves decisions, plans and merges, accepts stages |
-| Builder | Usually Claude Code | Implements approved work on a feature branch |
-| Reviewer | Usually Codex, or whichever tool didn't build | Reviews independently against the plan and acceptance criteria |
+| Owner | Jefferson Bustos | Sets direction, approves decisions, plans and risk limits, merges pull requests, accepts stages. The only one who can change an approved decision or acceptance criterion |
+| Builder | Default: Claude, through Claude Code | Implements approved work on a feature branch, runs the test suite, updates STATUS, the test log and the ADRs, opens the pull request, and answers review findings |
+| Reviewer | Default: ChatGPT, through Codex | Reviews plans and pull requests independently, against the approved plan and acceptance criteria as well as the diff. Records findings with IDs, severities and dispositions. Never edits the change under review |
 
-The builder and reviewer roles can swap. The rule is that the reviewer is never the tool or session that wrote the change.
+### The tools
+
+| AI | Tool | Main use | Verified access |
+|---|---|---|---|
+| Claude | Claude Code (owner's Mac) | Default builder: code, tests, documentation, branches and pull requests | Local read and write. Push: see [ai-access.md](ai-access.md) |
+| Claude | claude.ai chat | Planning, document audits, second opinions. Not a builder | Read through anonymous `git clone` |
+| ChatGPT | Codex (CLI on the owner's Mac, or Codex cloud) | Default reviewer of plans and pull requests | CLI reads local files. Cloud not tested |
+| ChatGPT | ChatGPT chat | Planning, repository review, second opinions. Not a builder | Read through the authenticated GitHub connector |
+
+### Swapping roles
+
+The builder and reviewer can swap for any change: for example, Codex builds and Claude Code reviews. The owner assigns the roles, and the pull request description names the builder and the reviewer. Three rules hold whichever way round:
+
+1. The reviewer is never the tool or session that wrote the change.
+2. For material changes (the list under "When independent review is required"), the reviewer comes from the other AI (Claude reviews ChatGPT's work and vice versa), or is a person.
+3. A chat assistant (claude.ai or ChatGPT) may review or advise, but its suggestions reach the repository only through a builder's pull request.
 
 ## Starting a session
 
