@@ -45,7 +45,7 @@ Deliverables: 23-role registry, initial AI module configs and prompts, adapters 
 | 1.11 | The full pytest suite passes and repeated runs give identical results |
 | 1.12 | An end-to-end research workflow runs on real preliminary data: ingest → integrity → indicators → scan → research modules → CIO brief → stored → visible in the dashboard |
 
-### Stage 2: Data and market intelligence
+### Stage 2: Data and market intelligence *(in progress. 2.A implemented and tested, acceptance pending. Evidence in [docs/STATUS.md](docs/STATUS.md))*
 Detailed plan: [docs/stage-2-plan.md](docs/stage-2-plan.md), approved by the owner on 2026-11-24 after seven independent Codex review rounds (ADR-037, ADR-039). It adds five cross-cutting contracts: feed isolation, immutable revisions with pinned snapshots, point-in-time cutoffs, verification authority, and AI cost accounting. Exactly ten work items: 2.A SIP data foundation (Alpaca SIP primary, ADR-029; all available history with five years first, ADR-031), 2.B financial-accuracy checks, 2.C news and catalyst records (news-first and market-first detection), 2.D forward observation log, 2.E structured brief inputs and metric definitions, 2.F deep research off the critical path, 2.G strategy-specific scanning, 2.H macro, calendars and light sentiment, 2.I IEX vs SIP comparison, 2.J documentation.
 - **2.1** Five years of SIP 1-minute history for all 13 symbols (10 stocks plus SPY, QQQ, SMH), with per-instrument and per-session coverage of at least 99% or every gap documented and classified. Alpaca's data conventions documented.
 - **2.2** Data-source registry entries verified, with price, coverage, latency and licensing confirmed, news sources included.

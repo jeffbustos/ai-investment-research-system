@@ -9,7 +9,7 @@ Give the system trustworthy market data and reliable point-in-time catalyst reco
 Exactly ten work items, 2.A to 2.J, built on five cross-cutting contracts (C1 to C5). Later-stage recommendations live in [backlog.md](backlog.md) and are not built in Stage 2. Real-time trading decisions are out of scope; Stage 2 research runs on delayed consolidated data.
 
 ## Decisions in force
-ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infrastructure only), ADR-031 (all available SIP history, five years first, per-instrument coverage), ADR-032 (TradingAgents advisory), ADR-033 (provisional risk limits), ADR-034 (long-term sleeve deferred), ADR-035 (swing separate), ADR-036 ($100 stake), ADR-037 (ten items plus independent review), ADR-038 (fast and slow paths, authority table).
+ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infrastructure only), ADR-031 (all available SIP history, five years first, per-instrument coverage), ADR-032 (TradingAgents advisory), ADR-033 (provisional risk limits), ADR-034 (long-term sleeve deferred), ADR-035 (swing separate), ADR-036 (experimental account size), ADR-037 (ten items plus independent review), ADR-038 (fast and slow paths, authority table).
 
 ## Facts this plan builds on (verified 2026-11-24)
 - Alpaca SIP 1-minute bars exist from 4 Jan 2016 for all 13 symbols: the 10 candidate stocks plus SPY, QQQ and SMH. Each bar carries open, high, low, close, volume, trade count (`n`) and the provider's bar VWAP (`vw`).
@@ -219,7 +219,7 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 - **2.8** The full test suite passes; the status register and handoff package are updated.
 
 ## Open questions for the owner
-1. Is the deferred long-term sleeve's 30% still reserved, or is all $100 available for intraday trading? It changes the 1% risk base from $0.70 to $1.00 per trade.
+1. Is the deferred long-term sleeve's 30% still reserved, or is the full account available for intraday trading? It changes the equity base for the 1% per-trade limit from 70% to 100% of the configured account size.
 2. The 15% live-readiness drawdown bar is now looser than the 10% kill switch. Align it?
 3. Who labels the evaluation set for 2.C, and how large should it be? It has to be labeled independently of the model under test.
 4. Should session volume and VWAP include the 16:00 close-boundary bar? Until decided, it's stored separately and excluded.

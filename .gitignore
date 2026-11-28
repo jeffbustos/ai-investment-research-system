@@ -11,7 +11,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 # runtime data
-data/
+/data/
 trader/state/
 STOP
 .DS_Store
@@ -20,3 +20,9 @@ STOP
 # local documents and editor config
 *.pdf
 .claude/
+# guardrails: licensed market data and private research never belong here (docs/confidentiality.md)
+*.parquet
+*.duckdb
+*.sqlite
+*.sqlite3
+/private/

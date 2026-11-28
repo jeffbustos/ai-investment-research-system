@@ -1,6 +1,6 @@
 # Status Register
 
-Last updated: 2026-11-24 (end of Stage 1; owner keys configured and AI roles switched on the same evening). Statuses: planned → in development → implemented → tested → validated. Also blocked and deferred. **Tested** means automated tests passed, plus live runs where stated. **Validated** (out-of-sample, statistical) applies to nothing yet. Configured is not tested.
+Last updated: 2026-11-27 (Stage 2 in progress: 2.A implemented and tested, acceptance pending; repository published). Earlier sections dated 2026-11-24 record the end of Stage 1. Statuses: planned → in development → implemented → tested → validated. Also blocked and deferred. **Tested** means automated tests passed, plus live runs where stated. **Validated** (out-of-sample, statistical) applies to nothing yet. Configured is not tested.
 
 ## Stage 1 acceptance criteria
 All 12 criteria are met, with the limitations listed below. The owner accepted Stage 1 on 2026-11-24 as an infrastructure milestone (ADR-030). No trading strategy has been validated.
@@ -29,10 +29,10 @@ All 12 criteria are met, with the limitations listed below. The owner accepted S
 | Orchestrator (tasks, routing, limits, failure isolation, resume, parallel research) | Tested | Simple thread pool; the event-driven scheduler comes in Stage 5 |
 | Research workflow | Tested | Unit tests + live runs |
 | Operational DB (SQLite) | Tested | Schema covers every R14 entity; later-stage tables empty |
-| Market store (Parquet + DuckDB) | Tested | |
+| Market store (Parquet + DuckDB) | Tested | Stage 2.A: feed and adjustment isolation (C1), immutable revisions with pinned run snapshots (C2), point-in-time cutoffs (C3), legacy migration. Contract tests in `test_stage2_data.py` |
 | Market calendar | Tested | Holidays, early closes, DST, extended hours |
 | Yahoo provider (preliminary) | Tested | Live. Still-forming bars excluded at ingestion and recorded. Prices verified against Alpaca SIP; 1-minute volume overstated 1–14x (ADR-029) |
-| Alpaca provider (IEX/SIP) | Implemented | Keys configured. Live API access verified: paper account active, IEX data, and SIP 1-minute history at least 12 months back. The provider code hasn't run on live data yet |
+| Alpaca provider (IEX/SIP) | Tested | Default research feed (SIP). Five-year SIP backfill ran locally on 2026-11-24/25: 13 symbols, Nov 2021 to Nov 2026, raw and split series, 166 corporate actions, no failed chunks (local log `data/logs/backfill-sip-2026-11-24.log`, not in the repository). Resumable month-chunk backfill tested |
 | Synthetic provider | Tested | test_only tier |
 | Integrity checks (14) | Tested | |
 | Indicator engine | Tested | EMA intermediate/slow periods provisional |
@@ -60,7 +60,7 @@ All 12 criteria are met, with the limitations listed below. The owner accepted S
 | Roles 19, 20 | Planned | Stages 6 and 3 |
 | Role 22 supervisor | In development | Logging, failure capture and costs done; heartbeats and alerts in Stage 5 |
 | Role 23 audit | In development | Audit chain and config log done; account-rule checks in Stage 4 |
-| Git repository | Implemented | Initialized at the end of Stage 1. First commit `1e416c5` on main, made with owner approval; nothing pushed |
+| Git repository | Implemented | Public on GitHub as `jeffbustos/ai-investment-research-system` since 2026-11-27. Workflow in [handoff.md](handoff.md); confidentiality rules in [confidentiality.md](confidentiality.md) |
 
 ## Live run results (2026-11-24)
 - **Ingestion:** 10 symbols, 28 days of 1-minute bars from Yahoo (preliminary), 169,245 bars, 210 day-files with lineage hashes.
@@ -77,7 +77,11 @@ All 12 criteria are met, with the limitations listed below. The owner accepted S
 - **Still unavailable:** role 04 (sentiment adapters) and role 05 (FRED and calendar adapters), both Stage 2 work.
 
 ## Tests
-98 passed: indicators 17, data quality 18, schemas and storage 22, config and registry 13, AI and adapters 16, orchestration, workflow, costs, logging and dashboard 12. All offline: brokers, providers and models are mocked. The suite never places trades.
+**2026-11-27: 123 passed** on Python 3.12.16 (Linux), with library versions pinned to the project's macOS environment, run against a clean export of the repository: Stage 2 data contracts 24, schemas and storage 23, data quality 18, indicators 17, AI and adapters 16, config and registry 13, orchestration, workflow, costs, logging and dashboard 12. Evidence in [test-runs.md](test-runs.md).
+
+All tests are offline: brokers, providers and models are mocked or replaced with fixtures. The suite never places trades. Passing tests show the software behaves as specified. They are not evidence that any strategy works (that is Stage 6).
+
+Earlier: 98 passed at the end of Stage 1 (2026-11-24).
 
 ## Blocked: owner actions
 Done on 2026-11-24, each verified: SEC identity, Alpaca paper keys, Anthropic key and FRED key.
@@ -97,11 +101,21 @@ Done on 2026-11-24, each verified: SEC identity, Alpaca paper keys, Anthropic ke
 
 ## Known limitations
 - AI roles have run live once (`run_0f13b179dd6b4b81`). Role 01's AI input doesn't include the other roles' details yet, so the brief can't explain why candidates were chosen.
-- Corporate actions, point-in-time universes and survivorship controls are not built yet (Stages 2–3).
+- Corporate actions are stored as versioned records (2.A). Point-in-time universes and survivorship controls are not built yet (Stage 3).
 - Yahoo's extended-hours volume is often zero. This affects only extended-anchor VWAP, which is off by default.
-- Yahoo's regular-session 1-minute volume is overstated: 4 to 14 times for NVDA and 1 to 6 times for AAPL against Alpaca SIP (27 Oct to 23 Nov 2026), varying by day. Closes match within 0.04%. Relative volume, the scanner ranking and possibly VWAP are distorted until Alpaca SIP is the main source (ADR-029).
+- Yahoo's regular-session 1-minute volume is overstated: 4 to 14 times for NVDA and 1 to 6 times for AAPL against Alpaca SIP (27 Oct to 23 Nov 2026), varying by day. Closes match within 0.04%. This distorted relative volume and the scanner ranking on Yahoo data. Since 2.A, research defaults to Alpaca SIP, and Yahoo is kept for diagnostics (ADR-029, ADR-040).
 - The orchestrator uses threads, not a distributed queue. A timed-out task's thread can't be killed, but it's isolated and recorded.
 - Dashboard charts are Altair (no crosshair sync). The React/Lightweight Charts upgrade trigger is documented.
 
-## Next: Stage 2
-Plan approved on 2026-11-24 ([stage-2-plan.md](stage-2-plan.md), ADR-039): ten work items (2.A to 2.J) on five contracts (C1 to C5). Implementation starts with 2.A, the SIP data foundation. Later-stage work is registered in [backlog.md](backlog.md).
+## Stage 2 progress
+Plan approved on 2026-11-24 ([stage-2-plan.md](stage-2-plan.md), ADR-039): ten work items (2.A to 2.J) on five contracts (C1 to C5). Later-stage work is registered in [backlog.md](backlog.md).
+
+| Item | Status | Evidence and open points |
+|---|---|---|
+| 2.A SIP data foundation | Implemented and tested. **Acceptance pending** | Contracts C1, C2 and the C3 run phases built (ADR-040), 24 Stage 2 tests pass, five-year backfill complete locally. Open: (1) the coverage report's 99% result for the five-year window is not yet recorded as evidence, (2) [alpaca-conventions.md](alpaca-conventions.md) is a draft awaiting review, (3) the independent Codex code inspection planned after implementation has not run, (4) the 2016 backfill (non-blocking) has not run |
+| 2.B to 2.J | Planned | Not started. 2.B adds the cross-source accuracy checks |
+
+## Next
+1. Record the 2.A coverage evidence and review the conventions document.
+2. Run the independent Codex code inspection of 2.A through a pull request ([handoff.md](handoff.md)).
+3. Then 2.B, financial-accuracy checks.

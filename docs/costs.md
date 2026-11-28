@@ -31,4 +31,4 @@ Model prices come from the Claude API reference (cached 2026-11-03). Data prices
 - **Month to date:** $0.018.
 
 ## Viability
-On a $100 account, any recurring cost above a few dollars a month exceeds plausible returns. Until a strategy shows a validated edge, the system is a research investment, and costs stay at the free tier. The economics are re-evaluated at each stage gate (R20.2).
+On a small experimental account, any recurring cost above a few dollars a month exceeds plausible returns. Until a strategy shows a validated edge, the system is a research investment, and costs stay at the free tier. The economics are re-evaluated at each stage gate (R20.2).
