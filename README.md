@@ -1,8 +1,8 @@
 # AI Investment Research System
 
-A multi-agent research system for liquid US equities. It tests a question: can a structured team of AI analysts, working under hard-coded rules and full audit records, produce investment research that holds up to measurement? It runs locally on my Mac.
+A multi-agent research system for liquid US equities. It tests a question: can a structured team of AI analysts, working under hard-coded rules and full audit records, produce investment research that holds up to measurement.
 
-**Status:** Early development, Stage 2 of 8. The system researches stocks and writes briefs. It does not trade, live trading is disabled in code, and no strategy has been statistically validated. No profitability is claimed.
+**Status:** Early development, Stage 2 of 8. The system researches stocks and writes briefs. It does not trade yet, as live trading is currently disabled in code, and no strategy has been statistically validated. No profitability is claimed.
 
 ## At a Glance
 
