@@ -81,6 +81,8 @@ All 12 criteria are met, with the limitations listed below. The owner accepted S
 
 All tests are offline: brokers, providers and models are mocked or replaced with fixtures. The suite never places trades. Passing tests show the software behaves as specified. They are not evidence that any strategy works (that is Stage 6).
 
+**GitHub Actions:** the merge commit `08ff941` on `main` passed (run 46098259170, 2026-11-27). The 2026-11-27 corrections branch also passes locally (123 passed, macOS). Details in [test-runs.md](test-runs.md).
+
 Earlier: 98 passed at the end of Stage 1 (2026-11-24).
 
 ## Blocked: owner actions
