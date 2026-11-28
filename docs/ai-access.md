@@ -7,10 +7,11 @@ Last updated: 2026-11-27.
 | Tool | Access path | Read | Write | Review PRs | Status and evidence |
 |---|---|---|---|---|---|
 | Anyone, logged out | Public GitHub page and `git clone` | Yes | No | No | **Verified** 2026-11-27: anonymous `git fetch` and a logged-out page load both succeeded |
-| Claude (claude.ai, desktop app with a connected folder) | Local folder on the owner's Mac | Yes | Local only | No | **Verified** 2026-11-27: this repository audit read, edited and committed locally. It can't push to GitHub, because no GitHub account is linked to claude.ai |
-| Claude Code (owner's Mac) | Local folder | Yes | Local | No | **Verified indirectly:** most of the code and docs were built in Claude Code sessions (co-author tags in history). Pushing from Claude Code depends on the Mac's GitHub credentials. **Not yet tested** |
+| Claude (claude.ai chat) | Anonymous `git clone` of the public repository | Yes | No | No | **Verified** 2026-11-27: cloned the updated repository anonymously and independently explained it from the files (owner-reported). No GitHub account is linked to claude.ai, so it can't push |
+| Claude (claude.ai, desktop app with a connected folder) | Local folder on the owner's Mac | Yes | Local only | No | **Verified** 2026-11-27: a repository audit read, edited and committed locally. It can't push to GitHub |
+| Claude Code (owner's Mac) | Local folder | Yes | Local; push **failed** | No | **Verified** 2026-11-27: read, edited, ran the test suite and committed locally on branch `docs/repo-corrections`. **Push tested and failed:** `git push` over HTTPS stopped with "could not read Username for 'https://github.com'", because the Mac has no stored GitHub credential for Claude Code's shell, and the GitHub CLI (`gh`) is not installed. Until that is set up, the owner pushes and opens pull requests. Read-only GitHub API queries work anonymously (used to check Actions results) |
 | Codex CLI (owner's Mac) | Local folder | Yes | Not used | Local files | **Verified indirectly:** seven read-only review rounds on local files ([stage-2-review-log.md](stage-2-review-log.md)). Not tested through GitHub |
-| ChatGPT (GitHub connector) | GitHub | Assumed | Assumed no | Assumed | **Not tested.** Requires connecting GitHub in ChatGPT settings |
+| ChatGPT (GitHub connector) | GitHub, authenticated connector | Yes | Not tested | Not tested | **Read verified** 2026-11-27: retrieved the updated repository through its authenticated GitHub connection (owner-reported). Write and pull-request review not yet tested |
 | Codex (cloud, via GitHub) | GitHub | Assumed | Assumed (branches and PRs) | Assumed | **Not tested.** Requires connecting GitHub to Codex and granting access to this repository |
 | Claude Code on the web / Claude GitHub app | GitHub | Assumed | Assumed (branches and PRs) | Assumed | **Not tested.** Requires connecting GitHub in claude.ai settings and installing the Claude GitHub app on this repository |
 
