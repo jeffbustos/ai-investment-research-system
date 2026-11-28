@@ -24,7 +24,7 @@ Source: the owner's master specification "Autonomous multi-agent quantitative tr
 - **R2.1** US equities, intraday, highly liquid stocks, regular-hours trading, premarket and after-hours research, multiple timeframes, long positions. Short selling is built but disabled until separately approved and validated. Real-time paper trading, historical backtesting, automated opportunity identification and simulated trade management.
 - **R2.2** Configurable universe that scales from a watchlist to thousands of symbols. No fixed limit.
 - **R2.3** The architecture supports later swing trading, ETFs, options, futures, international equities, crypto, market-neutral strategies, statistical arbitrage and multi-asset portfolios, without requiring them now.
-- **R2.4** Owner decisions in force: $100 test stake, a 70% intraday/swing and 30% long-term split, a cash account, and options (buying calls and puts only) in a later phase.
+- **R2.4** Owner decisions in force: a small experimental account (size configured in `config/risk.yaml`), a 70% intraday/swing and 30% long-term split, a cash account, and options (buying calls and puts only) in a later phase.
 - **R2.5** (2026-11-24) Swing trading is a separate strategy category with its own validation and overnight-risk requirements (ADR-035). The long-term sleeve concept stays, but its implementation waits until automated intraday paper trading works (ADR-034). $100 remains the initial stake (ADR-036).
 
 ## R3 Architecture principles (§4)

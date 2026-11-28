@@ -16,7 +16,7 @@ Later-stage work registered from the independent review and the owner's decision
 - **Risk engine details:** settled-cash and buying-power tracking, correlated and aggregate exposure, and for each limit whether it blocks new entries or forces cancellation or liquidation.
 - **STOP semantics:** pause new entries, cancel pending orders, keep managing open positions, emergency liquidation. Never disable protection for open positions.
 - **Remaining risk decisions:** the 11 pending limits, and reconciling the 15% live-readiness drawdown bar with the 10% kill switch.
-- **Long-term sleeve allocation:** reserved 30% or all $100 intraday (open question).
+- **Long-term sleeve allocation:** reserved 30% or the full account intraday (open question).
 
 ## Stage 5: automated paper trading
 - **Level 3 data checks:** freshness, feed latency, spreads, halts, market status, provider outages.
@@ -36,7 +36,7 @@ Later-stage work registered from the independent review and the owner's decision
 ## Stage 8, or when a measured need justifies it
 - Bearish strategies (opening-range breakdown, VWAP rejection, gap-down continuation), mean reversion, range, relative strength and weakness, market-neutral approaches.
 - Inverse ETFs, unleveraged first. Leveraged ones are separate instruments with daily-reset behavior.
-- Options (unsuitable for a $100 account), order-book data, machine learning and reinforcement learning, premium data, cloud hosting, dashboard redesign, multi-user and commercial features.
+- Options (unsuitable for a very small account), order-book data, machine learning and reinforcement learning, premium data, cloud hosting, dashboard redesign, multi-user and commercial features.
 - Long-term sleeve implementation, after automated intraday paper trading works (ADR-034).
 
 ## Research hypotheses

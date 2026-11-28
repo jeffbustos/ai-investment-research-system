@@ -16,7 +16,7 @@ Source of truth: [`config/risk.yaml`](../config/risk.yaml). Only the owner chang
 | Short selling, options, margin | Off |
 | STOP file | A file named `STOP` in the project root halts trading |
 | Live-readiness drawdown bar | Under 15% during paper validation. Now looser than the 10% kill switch; to be reconciled |
-| Capital | $100 test stake (ADR-036), 70% intraday and 30% long-term. The long-term build is deferred (ADR-034); whether its 30% stays reserved is open. Swing is a separate strategy category (ADR-035) |
+| Capital | Small experimental account, sized in `config/risk.yaml` (ADR-003, ADR-036), 70% intraday and 30% long-term. The long-term build is deferred (ADR-034); whether its 30% stays reserved is open. Swing is a separate strategy category (ADR-035) |
 
 ## Pending owner approval (value null, so paper trading stays blocked)
 Weekly loss, monthly loss, sector exposure, correlated exposure, max order size (intraday sleeve), max spread, max slippage, minimum data freshness, max holding time, earnings-event policy, economic-event policy. The Stage 4 engine refuses to enable paper trading while any required limit is pending (ADR-019).

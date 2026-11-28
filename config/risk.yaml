@@ -7,7 +7,7 @@ account:
   broker: alpaca
   type: cash                 # verify at account opening: cash (settlement rules) vs margin-type (PDT rules)
   mode: paper
-  starting_capital_usd: 100
+  starting_capital_usd: 100   # experimental assumption for research and paper trading; adjust locally
   sleeves: {intraday_swing: 0.70, long_term: 0.30}
 limits:
   # 2026-11-24: provisional values set by the owner (ADR-033); previously 2.0 / 5.0 / 20.0.
