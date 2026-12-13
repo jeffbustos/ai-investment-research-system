@@ -10,7 +10,7 @@
 
 ## What to inspect
 
-Review against the plan and acceptance criteria, not only the diff (CLAUDE.md, handoff.md).
+Review against the plan and acceptance criteria, not only the diff (AGENTS.md, handoff.md).
 
 **Code.** The 2.A implementation landed in three places:
 
