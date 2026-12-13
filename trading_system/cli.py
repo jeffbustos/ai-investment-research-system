@@ -123,6 +123,50 @@ def cmd_coverage(args) -> int:
     return 0
 
 
+def cmd_coverage_verify(args) -> int:
+    """Check every missing minute in a coverage report against the provider's trades (2.A, ADR-046)."""
+    from pathlib import Path
+    import pandas as pd
+    from .data.coverage_verify import verify_shortfalls
+    from .data.providers import get_provider
+    s = _system(console=False)
+    report_path = Path(args.report)
+    report = pd.read_csv(report_path, dtype={"missing_offsets": str}, keep_default_na=False)
+    feed = args.feed or "sip"
+    provider = get_provider(f"alpaca_{feed}", calendar=s.calendar,
+                            delay_seconds=s.bundle.settings.data.feed_delay_seconds.get(feed))
+    stem = report_path.with_suffix("")
+    checkpoint = stem.parent / f"{stem.name}-verify-checkpoint.jsonl"
+
+    def progress(i, n):
+        if i % 25 == 0 or i == n:
+            print(f"  {i}/{n} sessions", file=sys.stderr, flush=True)
+    v = verify_shortfalls(report, provider.fetch_trades, s.calendar, checkpoint=checkpoint, progress=progress)
+    v.minutes.to_csv(stem.parent / f"{stem.name}-verified-minutes.csv", index=False)
+    v.sessions.to_csv(stem.parent / f"{stem.name}-verified-sessions.csv", index=False)
+    sess = v.sessions
+    below = sess[sess["coverage"] < 0.99]
+    lines = [f"# Trade-level verification of {report_path.name}", "",
+             f"{len(sess)} shortfall sessions and {len(v.minutes)} missing minutes checked against {feed.upper()} "
+             "trades. Per-minute evidence: `" + f"{stem.name}-verified-minutes.csv" + "`.", "",
+             "## Missing minutes by class", "",
+             _md(v.minutes.groupby("minute_class").agg(minutes=("offset", "count"), trades=("trades", "sum"),
+                                                        volume=("volume", "sum"))), "",
+             "## Shortfall sessions by verified class (all / below 99%)", "",
+             _md(pd.DataFrame({"all": sess.groupby("verified_class").size(),
+                               "below_99pct": below.groupby("verified_class").size()}).fillna(0).astype(int)), "",
+             "## Sessions below 99% by symbol and verified class", "",
+             _md(below.pivot_table(index="symbol", columns="verified_class", values="session", aggfunc="count",
+                                   fill_value=0)) if len(below) else "None.", ""]
+    serious = sess[sess["verified_class"] != "inactivity_no_price_setting_trade"]
+    lines += ["## Sessions with minutes that had no trades or an unexplained missing bar", "",
+              _md(serious.set_index(["symbol", "session"])) if len(serious) else "None.", ""]
+    md = stem.parent / f"{stem.name}-verified.md"
+    md.write_text("\n".join(lines))
+    print("\n".join(lines))
+    return 0
+
+
 def cmd_migrate_legacy(args) -> int:
     """Move the Stage 1 store to a read-only, checksummed archive and import its rows as feed=yahoo,
     adjustment=unknown (C1)."""
@@ -205,6 +249,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--start")
     p.add_argument("--end")
     p.set_defaults(fn=cmd_coverage)
+    p = sub.add_parser("coverage-verify", help="check a coverage report's missing minutes against trades")
+    p.add_argument("report", help="per-session coverage CSV written by the coverage command")
+    p.add_argument("--feed", choices=["sip", "iex"])
+    p.set_defaults(fn=cmd_coverage_verify)
     p = sub.add_parser("migrate-legacy", help="archive the Stage 1 store and import it as yahoo/unknown")
     p.add_argument("--dry-run", action="store_true", help="print the inventory only")
     p.set_defaults(fn=cmd_migrate_legacy)

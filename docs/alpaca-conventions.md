@@ -46,7 +46,7 @@ Observed on AAPL, 20 Nov 2026:
 - **The 15:59 bar's close is the last regular-hours trade**, not the official closing price.
 
 **What this means here**
-1. The 16:00 bar is stored and labeled `close_boundary`, outside the 390 regular minutes (2.A). Regular-session volume built from the 9:30 to 15:59 bars therefore **includes the opening auction but excludes the closing auction**, which is often the largest single print of the day. Including the 16:00 bar would add the closing auction plus up to a minute of after-hours trades. Open owner question 4 (whether the 16:00 bar counts toward volume and VWAP; default excluded) should be decided with this in mind. Two options: add the 16:00 bar's volume, or take auction volumes from Alpaca's auctions endpoint.
+1. The 16:00 bar is stored and labeled `close_boundary`, outside the 390 regular minutes (2.A). Regular-session volume built from the 9:30 to 15:59 bars therefore **includes the opening auction but excludes the closing auction**, which is often the largest single print of the day. Including the 16:00 bar would add the closing auction plus up to a minute of after-hours trades. The owner decided on 2026-11-27 (ADR-047): the closing auction counts in completed daily volume and VWAP, and stays out of pre-close signals. Adding the whole 16:00 bar would also add after-hours trades, so only the eligible auction trades are added (§9).
 2. The indicator engine's prior close (`prev_close`) is the close of the last regular-session bar, not the official closing auction price. Gaps measured against it can differ from gaps measured against the official close. The official open and close prices are available from Alpaca's auctions endpoint (`/v2/stocks/auctions`); 2.B should decide which reference the gap uses.
 
 ## 4. Odd lots
@@ -75,11 +75,46 @@ Odd lots (condition I, fewer than 100 shares) are included in volume and trade c
 
 ## 8. Open items
 
-1. Owner decision: does the 16:00 bar (closing auction) count toward volume and VWAP? (Owner question 4; default excluded.)
+1. ~~Owner decision on the 16:00 bar.~~ Decided 2026-11-27 (ADR-047); calculation in §9. Still to verify: the source of auction records (below).
 2. 2.B: gap reference (the last regular trade, or the official close from the auctions endpoint); VWAP accuracy against trade-level VWAP over full sessions.
 3. Which exact conditions the bar VWAP excludes (it differs slightly from the volume set).
 4. Whether late-reported or corrected trades (conditions Z, U, 9) change bars Alpaca has already published, and how fast. The C2 revision history will record any change when data is refetched.
 5. A halt-history source, to confirm or rule out halts in the coverage report.
+
+## 9. Closing auction in daily statistics (ADR-047)
+
+Approved by the owner on 2026-11-27. Not yet implemented in code.
+
+**Session boundaries.** Times are US Eastern; a bar's label is the start of its minute and it completes one minute later.
+
+| Segment | Bars (full day) | Bars (1 p.m. early close) | Stored label |
+|---|---|---|---|
+| Premarket | 4:00 to 9:29 | 4:00 to 9:29 | `pre` |
+| Regular minutes (390, or 210) | 9:30 to 15:59 | 9:30 to 12:59 | `regular` |
+| Close-boundary bar | 16:00 | 13:00 | `close_boundary` |
+| After hours | 16:01 to 19:59 | 13:01 to 16:59 | `post` |
+
+The opening auction falls in the 9:30 bar and is already part of the regular minutes (§3). The closing auction falls in the close-boundary bar, which also holds after-hours (Form T) trades.
+
+**Eligible closing-auction trades.** The closing-cross prints for that session from the primary listing exchange (condition 6 on SIP). Excluded: the duplicate official-close record (condition M, which Alpaca already drops from volume), the corrected consolidated close (condition 9), and every other trade in the close-boundary bar, including Form T after-hours trades. The close-boundary bar as a whole is never added, because its volume, close and high include after-hours trades.
+
+**Calculation.** For one symbol and one session, with regular-minute bars *i* (volume *v<sub>i</sub>*, provider bar VWAP *w<sub>i</sub>*) and closing-auction volume *A* at price *P*:
+
+- Regular-minute volume: *V<sub>reg</sub>* = Σ *v<sub>i</sub>*
+- **Completed daily volume:** *V<sub>day</sub>* = *V<sub>reg</sub>* + *A*
+- **Completed daily VWAP:** (Σ *w<sub>i</sub>* · *v<sub>i</sub>* + *P* · *A*) / *V<sub>day</sub>*
+
+If several eligible auction prints exist, *A* is their total size and *P* their size-weighted price. On the free SIP feed a completed daily statistic exists only after the session's close plus the feed delay and margin (ADR-040), once the auction record is visible in the run's snapshot.
+
+**Where the auction is excluded.** Every pre-close intraday signal uses regular minutes only: the running session VWAP and the qualification VWAP (2.G), cumulative time-of-day relative volume, opening ranges, intraday scans, and forward-log baselines (2.D). Relative-volume baselines built from completed sessions compare like with like: cumulative regular-minute volume up to the same time of day, never completed daily volume against a partial session.
+
+**Not changed by ADR-047.** The gap's prior-close reference stays the last regular-minute bar (15:59, or the last minute before an early close); whether to use the official closing price instead is still open for 2.B (§3). Coverage still counts regular minutes only, with the close-boundary bar tracked separately (§7).
+
+**Missing auction data.** If the auction record for a session isn't available, completed daily volume and VWAP are marked incomplete. The regular-minute figures stay available under their own labels; they are never presented as the completed daily figure.
+
+**Open before implementation.**
+1. Source: trade-level condition-6 prints (exact, but needs a trades request per session) or Alpaca's auctions endpoint (`/v2/stocks/auctions`, one request per range). Check that both agree on a sample before choosing.
+2. Confirm on several symbols and dates, including an early close, that the closing cross always lands in the close-boundary bar.
 
 ## Sources
 

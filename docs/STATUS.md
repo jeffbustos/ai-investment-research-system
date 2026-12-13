@@ -86,7 +86,7 @@ All tests are offline: brokers, providers and models are mocked or replaced with
 Earlier: 98 passed at the end of Stage 1 (2026-11-24).
 
 ## Blocked: owner actions
-Done on 2026-11-24, each verified: SEC identity, Alpaca paper keys, Anthropic key and FRED key.
+Done on 2026-11-24, each verified: SEC identity, Alpaca paper keys, Anthropic key and FRED key. Decided on 2026-11-27: ADR-044 (AI roles), ADR-045 (document precedence), ADR-046 (per-session coverage) and ADR-047 (closing auction).
 
 | Item | Unblocks |
 |---|---|
@@ -94,8 +94,6 @@ Done on 2026-11-24, each verified: SEC identity, Alpaca paper keys, Anthropic ke
 | Choose who labels the headline evaluation set, and its size | Item 2.C accuracy evaluation |
 | Long-term sleeve: is its 30% still reserved? | The equity base for the 1% per-trade limit |
 | Approve 11 remaining risk limits; reconcile the 15% live-readiness bar | Stage 5 paper trading |
-| Should session volume and VWAP include the 16:00 close-boundary bar (closing auction)? Default until decided: stored separately, excluded | 2.A conventions review; 2.G qualification VWAP and gap reference |
-| Confirm the per-session reading of the 2.A coverage acceptance ([stage-2-plan.md](stage-2-plan.md), 2.A) | 2.A acceptance |
 | Long-term sleeve investor (deferred, ADR-034) | Long-term automation |
 
 ## Assumptions
@@ -116,11 +114,11 @@ Plan approved on 2026-11-24 ([stage-2-plan.md](stage-2-plan.md), ADR-039): ten w
 
 | Item | Status | Evidence and open points |
 |---|---|---|
-| 2.A SIP data foundation | Implemented and tested. **Acceptance pending** | Contracts C1, C2 and the C3 run phases built (ADR-040), 24 Stage 2 tests pass, five-year backfill complete locally. Open: (1) coverage evidence is not yet recorded; it must be the per-instrument, per-session result with every shortfall classified, not the five-year aggregate alone (clarification in [stage-2-plan.md](stage-2-plan.md), pending owner confirmation), (2) [alpaca-conventions.md](alpaca-conventions.md) is a draft awaiting review, (3) the independent Codex code inspection planned after implementation has not run, (4) the 2016 backfill (non-blocking) has not run |
+| 2.A SIP data foundation | Implemented and tested. **Acceptance pending** | Contracts C1, C2 and the C3 run phases built (ADR-040), 24 Stage 2 tests pass, five-year backfill complete locally. Open: (1) coverage evidence is not yet recorded; it must be the per-instrument, per-session result with every shortfall classified, not the five-year aggregate alone (ADR-046), (2) [alpaca-conventions.md](alpaca-conventions.md) is a draft awaiting review, now including the closing-auction calculation (§9, ADR-047), which the code doesn't implement yet, (3) the independent Codex code inspection planned after implementation has not run, (4) the 2016 backfill (non-blocking) has not run |
 | 2.B to 2.J | Planned | Not started. 2.B adds the cross-source accuracy checks |
 
 ## Next
-1. Owner: review and merge the 2026-11-27 corrections pull request, confirm the per-session coverage reading, and decide the 16:00 close-boundary question.
-2. Record the 2.A per-session coverage evidence and review the conventions document.
+1. Owner: merge PR #2 (corrections; independently reviewed by ChatGPT, review log in [reviews/2026-11-27-repo-corrections.md](reviews/2026-11-27-repo-corrections.md)).
+2. Record the 2.A per-session coverage evidence (ADR-046), review the conventions document, and implement the completed-daily closing-auction statistics (ADR-047).
 3. Run the independent Codex code inspection of 2.A through a pull request ([handoff.md](handoff.md)).
 4. Then 2.B, financial-accuracy checks.

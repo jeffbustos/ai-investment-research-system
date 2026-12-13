@@ -94,21 +94,18 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 ### 2.A SIP data foundation (effort: large)
 **Deliverables**
 - C1, C2 and the C3 run phases in the market store, the providers, the CLI, the workflow and every reader, with the legacy migration.
-- SIP ingestion for the union of candidates and benchmarks (13 symbols), five years first (Nov 2021 onward), then a backfill to 2016 that doesn't block Stage 3. Raw and split-adjusted series, with trade count and bar VWAP. The 16:00 bar is stored and labeled as the close-boundary bar, outside the 390-minute regular count.
+- SIP ingestion for the union of candidates and benchmarks (13 symbols), five years first (Nov 2021 onward), then a backfill to 2016 that doesn't block Stage 3. Raw and split-adjusted series, with trade count and bar VWAP. The 16:00 bar is stored and labeled as the close-boundary bar, outside the 390-minute regular count. Completed daily volume and VWAP include the eligible closing-auction trades; pre-close signals don't (ADR-047).
 - A versioned corporate-actions table (cash dividends, splits and other actions, with ex, record, payable and process dates) from Alpaca's corporate-actions endpoint, read under the C3 as-of rules.
 - A coverage report that enumerates expected sessions from the exchange calendar, including sessions with zero rows. It reports per instrument, per session type and per period, against 390 regular minutes (or the early-close length), with the close-boundary bar tracked separately. Each shortfall is classified as a halt, an early close, legitimate inactivity, or a provider gap, with evidence.
 - A conventions document covering Alpaca's trade-condition filtering, volume definition, bar VWAP (and whether bar volume is the right weight for combining bar VWAPs), odd lots, opening and closing auctions (including the 16:00 bar), adjustments and the 15-minute delay. Volume-sensitive work (2.G) waits for its review.
 
 **Acceptance**
-- Every symbol has at least 99% of expected regular minutes over the five-year window, or every shortfall is documented per session with its classification. Zero-row sessions appear in the report.
+- **(Amended by ADR-046, 2026-11-27.)** For every symbol, each expected session has at least 99% of its expected regular minutes (390, or the early-close length), or its shortfall is documented and classified with evidence. Zero-row sessions appear in the report. The five-year aggregate per symbol is supplementary evidence. Original wording: "Every symbol has at least 99% of expected regular minutes over the five-year window, or every shortfall is documented per session with its classification."
 - Re-fetching unchanged data reproduces identical fingerprints; a simulated correction creates a new revision with the old one retrievable.
 - The C1 and C2 tests and the C3 run-phase and freshness tests pass.
 - The conventions document is reviewed before 2.G uses volume.
 
-**Coverage clarification (added 2026-11-27, pending owner confirmation; the approved wording above is unchanged).** Read literally, the first acceptance bullet could pass on one five-year aggregate per symbol, while exit criterion 2.1, ADR-031 and requirement R13.8 ("never only in aggregate") measure coverage per instrument and per session. Proposed reading, which keeps the stricter approved requirement:
-- The test is per instrument and per expected session: each session (zero-row sessions included) has at least 99% of its expected regular minutes (390, or the early-close length), or its shortfall is documented and classified with evidence in the per-session report.
-- The five-year aggregate per instrument, and the breakdowns by year and session type, are reported as summaries. They are not, on their own, evidence that 2.A is accepted.
-- In practice: a full session missing 4 or more minutes (below 386.1 of 390) must carry a classification. The current coverage report already classifies every session with any missing minute, but its `meets_99pct` summary column is the aggregate figure, so acceptance evidence must cite the per-session report.
+**Coverage clarification (2026-11-27, approved as ADR-046).** The original acceptance wording could pass on one five-year aggregate per symbol, while exit criterion 2.1, ADR-031 and R13.8 measure coverage per instrument and per session. The owner approved the per-session test above. In practice, a full session missing 4 or more minutes (below 386.1 of 390) must carry a classification. The coverage report already classifies every session with any missing minute, but its `meets_99pct` summary column is the aggregate figure, so acceptance evidence must cite the per-session report.
 
 **Tests:** the contract tests above; raw vs split separation; zero-row sessions and early closes in coverage; close-boundary labeling; resumable backfill under rate limits.
 
@@ -185,7 +182,7 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 **Deliverables**
 - Candidate and benchmark sets defined separately in `config/universe.yaml` (candidates: the 10 stocks; benchmarks: SPY, QQQ, SMH). The union is ingested and validated; only candidates can qualify for strategies.
 - Separate layers for hard eligibility, attention ranking and per-strategy qualification (gap-and-go; opening-range breakout at 5, 15 and 30 minutes, direct vs retest; VWAP pullback; VWAP reclaim). Relative strength against the benchmarks. Factor priorities are provisional; no composite score is presented as a prediction.
-- **Qualification VWAP:** a session VWAP anchored at 9:30, built from the provider's bar VWAPs weighted by bar volume over regular minutes, subject to the conventions review in 2.A. The 16:00 close-boundary bar is excluded until the owner decides otherwise. If any minute between the anchor and the evaluation time is missing, VWAP is marked incomplete and VWAP strategies don't qualify. The existing typical-price VWAP stays available as a labeled approximation (for feeds without bar VWAP and for comparison with charting platforms) and is never used for SIP qualification.
+- **Qualification VWAP:** a session VWAP anchored at 9:30, built from the provider's bar VWAPs weighted by bar volume over regular minutes, subject to the conventions review in 2.A. The 16:00 close-boundary bar and the closing auction are excluded: this is a pre-close signal (ADR-047). If any minute between the anchor and the evaluation time is missing, VWAP is marked incomplete and VWAP strategies don't qualify. The existing typical-price VWAP stays available as a labeled approximation (for feeds without bar VWAP and for comparison with charting platforms) and is never used for SIP qualification.
 - Missing-data rules: an opening range is invalid if any minute of its window is missing; a relative-volume baseline uses only sessions complete over the compared window and needs the configured minimum number of them; if a time-aligned benchmark bar is missing or stale, relative strength is unavailable and strategies that need it don't qualify.
 - **Gap reference bars:** the opening gap needs the bar labeled 9:30 and the prior session's last regular-minute bar (labeled 15:59 on a full day, or the last minute before an early close), both present and admitted. The 16:00 close-boundary bar isn't used as the prior close unless the owner decides otherwise. Both reference prices are put on one split basis (C3). If either reference bar is missing, or a split between them can't be established, the gap is unavailable and gap-and-go doesn't qualify.
 - Runs on SIP data after the conventions review in 2.A.
@@ -214,7 +211,7 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 6. 2.I and 2.J, then the Stage 2 acceptance review.
 
 ## Stage 2 exit criteria (revising PLAN.md 2.1 to 2.4)
-- **2.1** Five years of SIP 1-minute history for all 13 symbols. Coverage, against expected sessions from the calendar (including zero-row sessions) and 390 regular minutes per full session, is at least 99% per instrument and session, or every gap is documented and classified. Conventions documented.
+- **2.1** Five years of SIP 1-minute history for all 13 symbols. Coverage, against expected sessions from the calendar (including zero-row sessions) and 390 regular minutes per full session, is at least 99% per instrument and session, or every gap is documented and classified; the five-year aggregate is supplementary (ADR-046). Conventions documented, including the closing-auction calculation (ADR-047).
 - **2.2** Data-source registry entries verified for price, coverage, latency (including the 15-minute SIP delay) and licensing, news and corporate-action sources included.
 - **2.3** At least 95% schema-valid AI outputs by the C5 definition, reported separately from accuracy on an independently labeled set; every billable attempt, including refusals and malformed responses, is in the cost log; the monthly cap holds under concurrency, large inputs and timeouts.
 - **2.4** News items carry event, publication, first-detection and retrieval times, plus novelty and materiality labels; verified catalysts carry a claim-specific verification record and time; injection tests pass on real headlines.
@@ -227,8 +224,8 @@ ADR-029 (SIP is the primary intraday source), ADR-030 (Stage 1 accepted as infra
 1. Is the deferred long-term sleeve's 30% still reserved, or is the full account available for intraday trading? It changes the equity base for the 1% per-trade limit from 70% to 100% of the configured account size.
 2. The 15% live-readiness drawdown bar is now looser than the 10% kill switch. Align it?
 3. Who labels the evaluation set for 2.C, and how large should it be? It has to be labeled independently of the model under test.
-4. Should session volume and VWAP include the 16:00 close-boundary bar? Until decided, it's stored separately and excluded.
-5. (Added 2026-11-27.) Confirm the per-session reading of the 2.A coverage acceptance (see the coverage clarification under 2.A).
+4. ~~Should session volume and VWAP include the 16:00 close-boundary bar?~~ **Decided 2026-11-27 (ADR-047):** stored separately; eligible closing-auction trades count in completed daily volume and VWAP, never in pre-close signals.
+5. ~~Confirm the per-session reading of the 2.A coverage acceptance.~~ **Decided 2026-11-27 (ADR-046):** per instrument and per session; the aggregate is supplementary.
 
 ## Risks
 - Backfill volume and rate limits: jobs must be resumable.

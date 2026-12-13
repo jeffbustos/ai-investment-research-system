@@ -572,7 +572,9 @@ class MarketStore:
                     "close_boundary_present": bool(g is not None and (g["session"] == "close_boundary").any()),
                     "status": "complete" if not len(missing) else ("zero_rows" if g is None or g.empty
                                                                     else "shortfall"),
-                    "shared_missing_fraction": None, "evidence": ""})
+                    "shared_missing_fraction": None, "evidence": "",
+                    # Minute offsets from the open, so a shortfall can be checked against trades later.
+                    "missing_offsets": " ".join(str(int(m)) for m in missing)})
         # Cross-symbol evidence: how many symbols miss each minute of each session.
         shared: dict[str, np.ndarray] = {}
         for (symbol, key), missing in missing_by.items():
