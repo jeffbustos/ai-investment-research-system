@@ -405,3 +405,93 @@ def test_backfill_resumes_and_survives_rate_limits(monkeypatch):
     calls = len(client.requests)
     again = ingest_symbols(s, None, "alpaca_sip", ["AAPL"], start=start, end=end, adjustments=["raw"], resume=True)
     assert again["AAPL"]["chunks_skipped"] == 2 and len(client.requests) == calls   # finished months skipped
+
+
+# --- 2.A coverage shortfalls verified against trades (ADR-046) -----------------------------------------------
+def test_coverage_report_lists_missing_offsets(tmp_path, cal):
+    store = MarketStore(tmp_path / "m")
+    base = bars_for(cal, ["2026-11-23"])
+    o = cal.bounds("2026-11-23").open
+    gone = {o + pd.Timedelta(minutes=m) for m in (5, 6, 200)}
+    store.write_bars(base[~pd.to_datetime(base["ts"], utc=True).isin(gone)].assign(symbol="AAA"), feed="sip",
+                     adjustment="raw")
+    rep = store.coverage_report(cal, feed="sip", adjustment="raw", symbols=["AAA"], start="2026-11-23",
+                                end="2026-11-23")
+    assert rep.iloc[0]["missing_offsets"] == "5 6 200"
+
+
+def _trades(rows):
+    return pd.DataFrame([{"ts": pd.Timestamp(ts), "price": 100.0, "size": float(size), "conditions": tuple(c),
+                          "exchange": "Q"} for ts, size, c in rows], columns=["ts", "price", "size", "conditions",
+                                                                             "exchange"])
+
+
+def test_classify_minute_separates_odd_lots_contingent_trades_and_real_gaps():
+    from trading_system.data.coverage_verify import classify_minute
+    t0 = "2021-11-24 16:49:10Z"
+    odd = classify_minute(_trades([(t0, 3, "@I"), (t0, 80, ["@", "I", "F"])]))
+    assert odd["minute_class"] == "no_price_setting_trade" and odd["trades"] == 2 and odd["volume"] == 83
+    contingent = classify_minute(_trades([(t0, 1, "@I"), (t0, 100, ["@", "7", "V"])]))
+    assert contingent["minute_class"] == "no_price_setting_trade"       # a round lot that can't set the price
+    assert classify_minute(_trades([]))["minute_class"] == "no_trades"
+    priced = classify_minute(_trades([(t0, 1, "@I"), (t0, 200, ["@"])]))
+    assert priced["minute_class"] == "unexplained_missing_bar"
+    official = classify_minute(_trades([(t0, 5, "@I"), (t0, 500, ["M"])]))
+    assert official["volume"] == 5                                       # M, Q and 9 don't count in volume
+
+
+def test_verify_shortfalls_classifies_sessions_and_resumes(tmp_path, cal):
+    from trading_system.data.coverage_verify import verify_shortfalls
+    o1, o2 = cal.bounds("2026-11-23").open, cal.bounds("2026-11-24").open
+    report = pd.DataFrame([
+        {"symbol": "AAA", "session": "2026-11-23", "year": 2026, "expected_regular": 390, "present_regular": 387,
+         "coverage": 0.9923, "status": "provider_gap_likely", "missing_offsets": "10 11 50"},
+        {"symbol": "BBB", "session": "2026-11-24", "year": 2026, "expected_regular": 390, "present_regular": 388,
+         "coverage": 0.9949, "status": "possible_halt", "missing_offsets": "22 23"},
+        {"symbol": "CCC", "session": "2026-11-24", "year": 2026, "expected_regular": 390, "present_regular": 390,
+         "coverage": 1.0, "status": "complete", "missing_offsets": ""},
+    ])
+    calls = []
+
+    def fetch(symbol, start, end):
+        calls.append((symbol, start, end))
+        if symbol == "AAA":   # odd lots in every missing minute
+            return _trades([(start + pd.Timedelta(seconds=60 * k + 5), 7, "@I")
+                            for k in range(int((end - start).total_seconds() // 60))])
+        return _trades([(o2 + pd.Timedelta(minutes=22, seconds=30), 2, "@I")])   # minute 23 has no trades
+    ck = tmp_path / "ck.jsonl"
+    v = verify_shortfalls(report, fetch, cal, checkpoint=ck)
+    assert [(c[0], c[1], c[2]) for c in calls] == [
+        ("AAA", o1 + pd.Timedelta(minutes=10), o1 + pd.Timedelta(minutes=12)),     # one request per block
+        ("AAA", o1 + pd.Timedelta(minutes=50), o1 + pd.Timedelta(minutes=51)),
+        ("BBB", o2 + pd.Timedelta(minutes=22), o2 + pd.Timedelta(minutes=24))]
+    assert len(v.minutes) == 5 and v.minutes.iloc[0]["minute_et"] == "09:40"
+    s = v.sessions.set_index("symbol")
+    assert s.loc["AAA", "verified_class"] == "inactivity_no_price_setting_trade"
+    assert s.loc["AAA", "barless_volume"] == 21
+    assert s.loc["BBB", "verified_class"] == "no_trades_provider_gap_or_halt"
+    assert "CCC" not in s.index
+    calls.clear()
+    again = verify_shortfalls(report, fetch, cal, checkpoint=ck)     # resumes from the checkpoint
+    assert calls == [] and again.sessions.equals(v.sessions)
+
+
+def test_fetch_trades_reads_sdk_trades_and_respects_the_delay(cal):
+    from types import SimpleNamespace
+
+    class Client:
+        def __init__(self):
+            self.requests = []
+
+        def get_stock_trades(self, request):
+            self.requests.append(request)
+            t = SimpleNamespace(timestamp=datetime(2021, 11, 24, 16, 49, 10, tzinfo=UTC), price=2900.5, size=3,
+                                conditions=["@", "I"], exchange="V")
+            return SimpleNamespace(data={"GOOGL": [t]})
+    client = Client()
+    p = AlpacaBarsProvider(feed="sip", calendar=cal, client=client)
+    out = p.fetch_trades("GOOGL", datetime(2021, 11, 24, 16, 49, tzinfo=UTC), datetime(2021, 11, 24, 16, 50, tzinfo=UTC))
+    assert out.iloc[0]["conditions"] == ("@", "I") and out.iloc[0]["size"] == 3
+    now = datetime.now(UTC)
+    assert p.fetch_trades("GOOGL", now - timedelta(minutes=5), now).empty    # inside the delayed window
+    assert len(client.requests) == 1

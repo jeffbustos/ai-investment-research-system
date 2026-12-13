@@ -100,3 +100,38 @@ class AlpacaBarsProvider:
         if not include_extended:
             out = out[out["session"] == "regular"].reset_index(drop=True)
         return out
+
+    def fetch_trades(self, symbol: str, start: datetime, end: datetime) -> pd.DataFrame:
+        """Individual trades in [start, end): ts (UTC), price, size, conditions (tuple of codes), exchange.
+
+        Used to investigate coverage shortfalls (2.A): whether a minute without a bar had trades at all. Trades
+        are evidence for the coverage report only; they are not stored in the market store."""
+        cols = ["ts", "price", "size", "conditions", "exchange"]
+        end = self.request_end(end)
+        if end <= start:
+            return pd.DataFrame(columns=cols)
+        from alpaca.data.enums import DataFeed
+        from alpaca.data.requests import StockTradesRequest
+        client = self._get_client()
+        request = StockTradesRequest(symbol_or_symbols=symbol, start=start, end=end,
+                                     feed=DataFeed.IEX if self.feed == "iex" else DataFeed.SIP)
+        for attempt in range(self.max_retries + 1):
+            try:
+                result = client.get_stock_trades(request)
+                break
+            except Exception as exc:
+                text = str(exc).lower()
+                if ("429" in text or "rate limit" in text or "too many requests" in text) and \
+                        attempt < self.max_retries:
+                    time.sleep(self.retry_wait * (2 ** attempt))
+                    continue
+                raise ProviderUnavailable(f"alpaca: {type(exc).__name__}: {exc}") from exc
+        data = getattr(result, "data", None) or {}
+        rows = [{"ts": t.timestamp, "price": float(t.price), "size": float(t.size),
+                 "conditions": tuple(str(c) for c in (t.conditions or [])), "exchange": str(t.exchange)}
+                for t in data.get(symbol, data.get(symbol.upper(), []))]
+        out = pd.DataFrame(rows, columns=cols)
+        if len(out):
+            out["ts"] = pd.to_datetime(out["ts"], utc=True)
+            out = out[(out["ts"] >= pd.Timestamp(start)) & (out["ts"] < pd.Timestamp(end))].reset_index(drop=True)
+        return out
